@@ -544,6 +544,7 @@ const P = [
   [`Uyku modu: 30 dakika sonra bilgisayar da duracak`, `Sleep mode: the computer will stop in 30 minutes too`],
   [`Her şey kapatılıyor`, `Turning everything off`],
   [`Yeniden dene`, `Retry`],
+  [`Zamanlayıcı`, `Timer`],
   [`Güç ve sahneler`, `Power and scenes`],
   [`Uyut, kilitle, uyku zamanlayıcısı, film modu`, `Sleep, lock, sleep timer, movie mode`],
   [`Jestler`, `Gestures`],

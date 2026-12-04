@@ -52,6 +52,12 @@ export function showView(name) {
     // özel sekme / depolama kapalı: sorun değil
   }
 }
+// Temporary keyboard entry until the keyboard drawer replaces the tab
+$('kbdBtn').addEventListener('click', () => {
+  haptic();
+  showView('kbd');
+  if (settings.kbdMode === 'text') typer.focus();
+});
 for (const b of document.querySelectorAll('#tabs button')) {
   b.addEventListener('click', () => {
     haptic();

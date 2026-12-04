@@ -11,6 +11,28 @@ $('openPower').onclick = () => {
 
 $('timerPill').onclick = () => openSheet('powerSheet');
 
+// Top-bar power menu (F1: one tap to lock / sleep)
+const pmenu = $('pmenu');
+export function closePmenu() {
+  pmenu.hidden = true;
+  $('pmenuScrim').hidden = true;
+  $('powerBtn').setAttribute('aria-expanded', 'false');
+}
+$('powerBtn').onclick = () => {
+  haptic();
+  if (!pmenu.hidden) return closePmenu();
+  closeSheets();
+  pmenu.hidden = false;
+  $('pmenuScrim').hidden = false;
+  $('powerBtn').setAttribute('aria-expanded', 'true');
+};
+$('pmenuScrim').onclick = closePmenu;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pmenu.hidden) closePmenu(); });
+$('pmTimer').onclick = $('pmScenes').onclick = () => {
+  closePmenu();
+  openSheet('powerSheet');
+};
+
 // ============================================================ güç menüsü
 const POWER_TOAST = { screenoff: tl('Ekran kapatıldı'), lock: tl('Bilgisayar kilitlendi'), sleep: tl('Bilgisayar uyutuluyor'), restart: tl('Yeniden başlatılıyor'), shutdown: tl('Bilgisayar kapatılıyor') };
 for (const b of document.querySelectorAll('[data-power]')) {
@@ -18,6 +40,7 @@ for (const b of document.querySelectorAll('[data-power]')) {
   b.onclick = async () => {
     const action = b.dataset.power;
     let confirm = false;
+    closePmenu();
     if (b.dataset.confirm) {
       if (!(await confirmDialog(b.dataset.confirm))) return;
       confirm = true;

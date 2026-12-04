@@ -24,9 +24,11 @@ ready
 
     function start() {
       util.show('main');
+      // Start screen follows the device: a TV opens the remote, the PC opens the last tab
       let saved = 'pad';
-      try { saved = localStorage.getItem('view') || 'pad'; } catch {}
-      nav.showView(util.views[saved] ? saved : 'pad');
+      let tgt = 'pc';
+      try { saved = localStorage.getItem('view') || 'pad'; tgt = localStorage.getItem('target') || 'pc'; } catch {}
+      nav.showView(tgt !== 'pc' ? 'remote' : util.views[saved] ? saved : 'pad');
       net.renderHud();
       net.connect();
       settings.maybeTour(net.exp.pairedVia !== 'kayıtlı anahtar');

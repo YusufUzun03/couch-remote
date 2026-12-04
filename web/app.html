@@ -119,6 +119,8 @@
       <span id="lat"></span>
       <button id="timerPill" hidden><svg class="ic sm"><use href="#i-timer"/></svg><span></span></button>
     </div>
+    <button class="icon-btn" id="kbdBtn" aria-label="Klavye"><svg class="ic"><use href="#i-keyboard"/></svg></button>
+    <button class="icon-btn" id="powerBtn" aria-label="Güç" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-power"/></svg></button>
     <button class="icon-btn" id="settingsBtn" aria-label="Ayarlar"><svg class="ic"><use href="#i-gear"/></svg></button>
   </header>
   <div id="topProgress" hidden aria-hidden="true"><i></i></div>
@@ -358,7 +360,6 @@
 
   <nav id="tabs" aria-label="Ana gezinme">
     <button data-view="pad" class="on"><svg class="ic"><use href="#i-touchpad"/></svg><span>Touchpad</span></button>
-    <button data-view="kbd"><svg class="ic"><use href="#i-keyboard"/></svg><span>Klavye</span></button>
     <button data-view="remote"><svg class="ic"><use href="#i-remote"/></svg><span>Kumanda</span></button>
     <button data-view="apps"><svg class="ic"><use href="#i-grid"/></svg><span>Uygulamalar</span></button>
     <button data-view="share"><svg class="ic"><use href="#i-transfer"/></svg><span>Aktar</span></button>
@@ -378,6 +379,18 @@
 
 <!-- Alttan açılan paneller -->
 <div id="backdrop" hidden></div>
+
+<div id="pmenuScrim" hidden></div>
+<div id="pmenu" role="menu" hidden>
+  <button role="menuitem" data-power="screenoff"><svg class="ic sm"><use href="#i-display-off"/></svg>Ekranı kapat</button>
+  <button role="menuitem" data-power="lock"><svg class="ic sm"><use href="#i-lock"/></svg>Kilitle</button>
+  <button role="menuitem" data-power="sleep"><svg class="ic sm"><use href="#i-sleep"/></svg>Uyut</button>
+  <button role="menuitem" id="pmTimer"><svg class="ic sm"><use href="#i-timer"/></svg>Zamanlayıcı<svg class="ic xs pm-cv"><use href="#i-chevron"/></svg></button>
+  <button role="menuitem" id="pmScenes"><svg class="ic sm"><use href="#i-tv"/></svg>Sahneler<svg class="ic xs pm-cv"><use href="#i-chevron"/></svg></button>
+  <div class="pm-sep"></div>
+  <button role="menuitem" data-power="restart" data-confirm="Bilgisayar yeniden başlatılsın mı?"><svg class="ic sm"><use href="#i-restart"/></svg>Yeniden başlat</button>
+  <button role="menuitem" class="danger" data-power="shutdown" data-confirm="Bilgisayar kapatılsın mı?"><svg class="ic sm"><use href="#i-power"/></svg>Kapat</button>
+</div>
 
 <section class="sheet" id="powerSheet" hidden>
   <div class="grabber"></div>
