@@ -34,7 +34,6 @@ Durum: ✅ yapıldı · ⏳ senin kararın/işlemin gerekiyor · ⬜ sonra
 - ✅ `docs/launch/app-store-listing.md`: ad, alt başlık, tanıtım, açıklama, anahtar kelimeler, yaş derecesi, App Privacy ("Veri Toplanmıyor"), ihracat uyumluluğu, TR + EN.
 - ✅ `docs/launch/app-review-notes.md`: inceleme notları (4.2, 5.1.1) ve demo video önerisi.
 - ⏳ `[DEMO-STEPS]` yer tutucusunu Demo Modu hazır olunca doldur.
-- ⏳ Paket kimliği: `ios/project.yml` `io.github.yusufuzun.couchremote`, plan `...yusufuzun03...`; App Store Connect kaydıyla aynı olmalı.
 - ⏳ Pages açık olmadan gizlilik ve destek URL'leri çalışmaz (yukarıdaki Pages maddesi).
 
 ## Destek ve geri bildirim

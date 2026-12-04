@@ -52,4 +52,3 @@ Keep it free of personal data (no real PC name, Wi-Fi name or private files on s
 ## Open items
 
 - Demo Mode steps: fill `[DEMO-STEPS]`.
-- Bundle ID in `ios/project.yml` is `io.github.yusufuzun.couchremote` while the plan says `io.github.yusufuzun03.couchremote`; make sure the App Store Connect record matches the build.

@@ -6,7 +6,7 @@ Common fields (both languages):
 
 | Field | Value |
 |---|---|
-| Bundle ID | `io.github.yusufuzun03.couchremote` (verify against `ios/project.yml`, which currently says `io.github.yusufuzun.couchremote`) |
+| Bundle ID | `io.github.yusufuzun.couchremote` (matches `ios/project.yml` and the App Store Connect record) |
 | Primary category | Utilities |
 | Secondary category | Productivity |
 | Price | Free, no in-app purchases |
