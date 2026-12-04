@@ -83,7 +83,7 @@ function get(p, enc, inm) {
 }
 const sw = fs.readFileSync(path.join(import.meta.dirname, '..', 'web', 'sw.js'), 'utf8');
 const shell = [...sw.match(/const SHELL = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((p) => !/png$/.test(p) && p !== '/i18n-en.js');
-const modules = ['/tv.js', '/brand-icons.js', '/air.js', '/i18n.js', '/design.css'];
+const modules = ['/tv.js', '/brand-icons.js', '/air.js', '/i18n.js', '/styles.css'];
 const assets = [...new Set([...shell, ...modules])];
 // Türkçe telefon: i18n-en.js gerekmez; yine de mevcut sürümde yükleniyorsa sayılır (ölçüm gerçeği yansıtsın)
 console.log('Arayüz yükü ölçülüyor…');
