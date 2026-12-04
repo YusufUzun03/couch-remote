@@ -13,28 +13,8 @@ const STATE = {
   unpaired: 'Eşleşme gerekli',
 };
 
-/** Clickpad: parmakla kaydırınca yön tuşu (Siri Remote gibi), dokununca düğmeler çalışır */
-export function bindClickpad(root, onDir) {
-  const STEP = 30;
-  let p = null;
-  let swiped = false;
-  root.addEventListener('pointerdown', (e) => { p = { x: e.clientX, y: e.clientY }; swiped = false; });
-  root.addEventListener('pointermove', (e) => {
-    if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < STEP) return;
-    onDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
-    p = { x: e.clientX, y: e.clientY };
-    swiped = true;
-  });
-  const end = () => { p = null; };
-  root.addEventListener('pointerup', end);
-  root.addEventListener('pointercancel', end);
-  // Kaydırma sonrası gelen tıklama bir düğmeye basmış sayılmasın
-  root.addEventListener('click', (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
-}
-
-export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets, pressFeedback, showView, getView, getPc }) {
+// Loaded on first need by app.js; gets every dependency as a parameter (bindClickpad lives in util.js).
+export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets, pressFeedback, showView, getView, getPc, bindClickpad }) {
   const root = $('v-remote');
   let tvs = [];
   let target = 'pc'; // 'pc' veya TV kimliği
