@@ -29,6 +29,14 @@ Durum: ✅ yapıldı · ⏳ senin kararın/işlemin gerekiyor · ⬜ sonra
 - ⬜ VirusTotal'a yükleme: dosya üçüncü tarafa gönderilir ve herkese açık görünür, bu yüzden senin onayınla.
 - ⬜ SignPath başvurusu: `docs/launch/signpath-basvuru.md`.
 
+## App Store hazırlığı
+- ✅ `site/privacy.html` (gizlilik politikası, TR/EN, 2026-12-04) ve `site/support.html` (SSS + sorun bildirme), `site/index.html` alt bilgisinden bağlı. Pages iş akışı tüm `site/` klasörünü yayınlar; değişiklik gerekmedi.
+- ✅ `docs/launch/app-store-listing.md`: ad, alt başlık, tanıtım, açıklama, anahtar kelimeler, yaş derecesi, App Privacy ("Veri Toplanmıyor"), ihracat uyumluluğu, TR + EN.
+- ✅ `docs/launch/app-review-notes.md`: inceleme notları (4.2, 5.1.1) ve demo video önerisi.
+- ⏳ `[DEMO-STEPS]` yer tutucusunu Demo Modu hazır olunca doldur.
+- ⏳ Paket kimliği: `ios/project.yml` `io.github.yusufuzun.couchremote`, plan `...yusufuzun03...`; App Store Connect kaydıyla aynı olmalı.
+- ⏳ Pages açık olmadan gizlilik ve destek URL'leri çalışmaz (yukarıdaki Pages maddesi).
+
 ## Destek ve geri bildirim
 - ⬜ GitHub Issues şablonu (hata bildirimi: sürüm, Windows sürümü, ne bekledin, günlük).
 - ⬜ Beta: 3–5 kullanıcı, kapalı.
