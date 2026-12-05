@@ -114,16 +114,15 @@ export async function setAirMode(on) {
   }
   airMode = on;
   $('pad').classList.toggle('air', on);
-  for (const b of document.querySelectorAll('#padMode [data-v]')) b.classList.toggle('on', b.dataset.v === (on ? 'air' : 'touch'));
+  $('airBtn').classList.toggle('on', on);
+  $('airBtn').setAttribute('aria-pressed', String(on));
   if (!on) airTouchEnd();
   else report('air-on', { events: airEvents, hasPermissionApi: typeof DeviceOrientationEvent?.requestPermission === 'function' });
 }
-for (const b of document.querySelectorAll('#padMode [data-v]')) {
-  b.addEventListener('click', () => {
-    haptic();
-    setAirMode(b.dataset.v === 'air'); // dokunuş olayının içinde çağrılır: iOS izin penceresi için gerekli
-  });
-}
+$('airBtn').addEventListener('click', () => {
+  haptic();
+  setAirMode(!airMode); // dokunuş olayının içinde çağrılır: iOS izin penceresi için gerekli
+});
 document.addEventListener('visibilitychange', () => document.hidden && airTouchEnd());
 
 // ============================================================ touchpad
@@ -283,7 +282,6 @@ async function onFirstTouch() {
   report('first-touch', { wakeLockResult, fps });
 }
 
-// Aynı hareketler hem ana touchpad'de hem klavye ekranındaki küçük touchpad'de çalışır
 // Dokunuş geri bildirimi: parmağın değdiği yerde dalga, parmağı izleyen yumuşak ışık
 function touchFx(el, e) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -449,19 +447,17 @@ for (const el of document.querySelectorAll('.mb')) {
   });
 }
 // Touchpad klavyeyle: oklar imleci oynatır (Shift = hızlı), Enter sol tık, Shift+Enter sağ tık
-for (const el of [$('pad'), $('miniPad')]) {
-  el.addEventListener('keydown', (e) => {
-    const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-    if (dir) {
-      e.preventDefault();
-      const step = e.shiftKey ? 120 : 24;
-      sendInput(T.AIR, dir[0] * step, dir[1] * step, now());
-    } else if (e.key === 'Enter' && !e.repeat) {
-      e.preventDefault();
-      click(e.shiftKey ? 2 : 1, now());
-    }
-  });
-}
+pad.addEventListener('keydown', (e) => {
+  const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (dir) {
+    e.preventDefault();
+    const step = e.shiftKey ? 120 : 24;
+    sendInput(T.AIR, dir[0] * step, dir[1] * step, now());
+  } else if (e.key === 'Enter' && !e.repeat) {
+    e.preventDefault();
+    click(e.shiftKey ? 2 : 1, now());
+  }
+});
 // İmleç yön düğmeleri (Ayarlar › Erişilebilirlik): dokunuşla basılı tutunca tekrarlar; VoiceOver etkinleştirmesi (click) tek adım atar
 let nudgeByPointer = false;
 for (const b of document.querySelectorAll('#nudge .nb')) {

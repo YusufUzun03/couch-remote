@@ -32,37 +32,46 @@ document.addEventListener('touchmove', (e) => {
 const viewHooks = [];
 export const onViewChange = (fn) => viewHooks.push(fn);
 
+// 'kbd' is the keyboard drawer: the touchpad view stays shown and the drawer (views.kbd) opens under it.
+// currentViewName stays 'kbd' while it is open, so TV routing (tv.js) and remote.js keep their meaning.
 export let currentViewName = null;
+const baseView = (name) => (name === 'kbd' ? 'pad' : name);
 export function showView(name) {
+  const kbd = name === 'kbd';
+  const base = baseView(name);
   // Yeni ekran, sekme sırasına göre sağdan veya soldan süzülür
   const order = Object.keys(views);
-  const dir = currentViewName && currentViewName !== name ? Math.sign(order.indexOf(name) - order.indexOf(currentViewName)) : 0;
+  const prev = currentViewName && baseView(currentViewName);
+  const dir = prev && prev !== base ? Math.sign(order.indexOf(base) - order.indexOf(prev)) : 0;
   $('main').style.setProperty('--dx', `${dir * 26}px`);
   currentViewName = name;
   if (tvUi) tvUi.onView();
-  for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
+  for (const [k, el] of Object.entries(views)) el.hidden = k === 'kbd' ? !kbd : k !== base;
+  document.body.classList.toggle('kbd-on', kbd);
+  $('kbdBtn').classList.toggle('on', kbd);
+  $('kbdBtn').setAttribute('aria-expanded', String(kbd));
+  if (!kbd) typer.blur(); // iOS klavyesi çekmeceyle birlikte kapansın
   for (const fn of viewHooks) fn(name);
   for (const b of document.querySelectorAll('#tabs button')) {
-    b.classList.toggle('on', b.dataset.view === name);
-    b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false');
+    b.classList.toggle('on', b.dataset.view === base);
+    b.setAttribute('aria-current', b.dataset.view === base ? 'page' : 'false');
   }
   try {
-    localStorage.setItem('view', name);
+    localStorage.setItem('view', base);
   } catch {
     // özel sekme / depolama kapalı: sorun değil
   }
 }
-// Temporary keyboard entry until the keyboard drawer replaces the tab
 $('kbdBtn').addEventListener('click', () => {
   haptic();
-  showView('kbd');
-  if (settings.kbdMode === 'text') typer.focus();
+  const open = currentViewName !== 'kbd';
+  showView(open ? 'kbd' : 'pad');
+  // Yazı modunda iOS klavyesini aç (dokunma olayı içinde olmalı)
+  if (open && settings.kbdMode === 'text') typer.focus();
 });
 for (const b of document.querySelectorAll('#tabs button')) {
   b.addEventListener('click', () => {
     haptic();
     showView(b.dataset.view);
-    // Metin çubuğu modunda klavye sekmesine geçince iOS klavyesini aç (dokunma olayı içinde olmalı)
-    if (b.dataset.view === 'kbd' && settings.kbdMode === 'text') typer.focus();
   });
 }

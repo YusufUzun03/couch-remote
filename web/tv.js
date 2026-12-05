@@ -1,6 +1,7 @@
 // Cihaz seçici (Bilgisayar + kayıtlı TV'ler) ve TV kumandası arayüzü.
 // TV'lere PC bağlanır (agent/src/tv.rs); telefon yalnızca `tv` komutları yollar ve `tvs` durum olayını gösterir.
 const TV_VIEWS = ['remote', 'pad', 'kbd'];
+const CAP_SCOPE = ['#v-remote', '.tv-sheet']; // TV controls live on the Kumanda view and in its sheets
 const T = { MOVE: 1, SCROLL: 2, STATE: 3, AIR: 4 };
 const BRANDS = { lg: 'LG webOS', samsung: 'Samsung', android: 'Android TV' };
 
@@ -45,6 +46,8 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
     const mode = !!cur();
     root.classList.toggle('tv-mode', mode);
     $('tvRemote').hidden = !mode;
+    $('rSegPc').classList.toggle('on', !mode);
+    $('rSegTv').classList.toggle('on', mode);
     refresh();
   }
 
@@ -62,8 +65,11 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
     $('tvBody').hidden = t.state !== 'on';
     $('tvCodeForm').hidden = t.state !== 'code';
     const caps = t.caps || {};
-    for (const el of $('tvRemote').querySelectorAll('[data-cap]')) el.hidden = !caps[el.dataset.cap];
-    for (const el of $('tvRemote').querySelectorAll('[data-nocap]')) el.hidden = !!caps[el.dataset.nocap];
+    for (const el of document.querySelectorAll(CAP_SCOPE.map((s) => `${s} [data-cap]`).join())) el.hidden = !caps[el.dataset.cap];
+    for (const el of document.querySelectorAll(CAP_SCOPE.map((s) => `${s} [data-nocap]`).join())) el.hidden = !!caps[el.dataset.nocap];
+    $('tvInputsBtn').hidden = !(caps.inputs && (t.inputs || []).length);
+    $('tvTypeBtn').hidden = !caps.text && !caps.link;
+    $('tvVbar').hidden = t.state !== 'on' || !caps.vol;
     note.hidden = t.state === 'on' || t.state === 'connecting';
     if (t.state === 'off') {
       $('tvNoteText').textContent = t.canWake ? tl('TV kapalı görünüyor. Açma sinyali gönderebilirsin.') : tl('TV kapalı veya ağda değil. Bir kez bağlandıktan sonra buradan açabilirsin.');
@@ -91,7 +97,6 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
     $('tvMute').setAttribute('aria-pressed', String(!!t.muted));
     renderApps(t);
     renderInputs(t.inputs || []);
-    $('tvInputsTitle').hidden = !(caps.inputs && (t.inputs || []).length);
   }
 
   function paintVol(v) {
@@ -197,7 +202,7 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
   }
 
   // ---- düğmeler
-  for (const el of document.querySelectorAll('#tvRemote [data-tv]')) {
+  for (const el of document.querySelectorAll('#tvRemote [data-tv], #tvPadSheet [data-tv]')) {
     pressFeedback(el);
     el.addEventListener('click', () => {
       const op = el.dataset.tv;
@@ -220,6 +225,18 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
     if (confirm(tl('TV kapatılsın mı?'))) send({ op: 'off' });
   };
   $('tvSetup').onclick = () => openTvSheet();
+  // Less frequent TV controls open in sheets so the remote screen stays short
+  for (const [btn, sheet] of [['tvInputsBtn', 'tvInputSheet'], ['tvTypeBtn', 'tvTypeSheet'], ['tvPadBtn', 'tvPadSheet']]) {
+    pressFeedback($(btn));
+    $(btn).onclick = () => openSheet(sheet);
+  }
+  // PC / TV segment: same target as the top-bar device chip; TV picks the current or first TV, or opens "add TV"
+  $('rSegPc').onclick = () => pick('pc');
+  $('rSegTv').onclick = () => {
+    const t = cur() || tvs[0];
+    if (t) pick(t.id);
+    else openTvSheet();
+  };
 
   // ---- ses kaydırıcısı
   const vol = $('tvVol');
@@ -291,6 +308,7 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
   const SPEED = 1.8;
   pad.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation(); // the pad sits in a sheet: a drag here must not pull the sheet down
     pad.setPointerCapture(e.pointerId);
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
     moved = 0;

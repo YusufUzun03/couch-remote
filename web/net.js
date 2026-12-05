@@ -410,7 +410,10 @@ export function renderHud() {
   const owP50 = serverStats?.oneWay?.p50;
   const rttHalf = rtts.length ? Number(pct(rtts, 0.5)) / 2 : null;
   const ms = owP50 ?? rttHalf;
-  $('lat').textContent = connected && ms != null ? `${Math.round(ms)} ms` : '';
+  // F8: Wi-Fi quality word from the same latency numbers (no protocol change)
+  const q = ms == null ? '' : ms <= 15 ? 'good' : ms <= 40 ? 'ok' : 'bad';
+  $('lat').textContent = connected && ms != null ? `${Math.round(ms)} ms · ${tl(q === 'good' ? 'iyi' : q === 'ok' ? 'orta' : 'zayıf')}` : '';
+  $('lat').dataset.q = connected ? q : '';
   const hud = $('hud');
   if (hud.classList.contains('off')) return;
   const ow = serverStats?.oneWay;

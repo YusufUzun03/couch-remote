@@ -55,7 +55,7 @@ ready
     net.onMsg('tv-add', (m) => withTv((ui) => ui.onAdd(m)));
     net.onMsg('tv-scan', (m) => withTv((ui) => ui.onScan(m)));
     // Until tv.js is loaded these taps load it and replay the tap to the handlers it installs
-    for (const el of [$('devBtn'), $('openTv'), ...document.querySelectorAll('[data-scene]')]) {
+    for (const el of [$('devBtn'), $('openTv'), $('rSegTv'), ...document.querySelectorAll('[data-scene]')]) {
       el.addEventListener('click', () => { if (!net.tvUi) loadTv().then((ui) => ui && el.click()); });
     }
 

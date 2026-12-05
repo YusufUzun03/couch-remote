@@ -89,6 +89,76 @@ $('shotShare').onclick = async () => {
 };
 
 // ============================================================ aktar: pano
+// Geçmiş: son 10 metin (gönderilen/alınan), yalnızca bu telefonda tutulur; "Temizle" siler.
+let hist = [];
+try {
+  hist = JSON.parse(localStorage.getItem('clipHist') || '[]').filter((h) => typeof h?.t === 'string').slice(0, 10);
+} catch {
+  // bozuk kayıt
+}
+function ago(at) {
+  const m = Math.floor((Date.now() - at) / 60000);
+  if (m < 1) return tl('şimdi');
+  if (m < 60) return tl('{n} dk önce', { n: m });
+  if (m < 1440) return tl('{n} sa önce', { n: Math.floor(m / 60) });
+  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+function renderHist() {
+  $('clipHistBox').hidden = !hist.length;
+  $('clipHist').replaceChildren(
+    ...hist.map((h) => {
+      const li = document.createElement('li');
+      li.className = 'hist-row';
+      const main = document.createElement('button');
+      main.className = 'hist-main';
+      const text = document.createElement('span');
+      text.className = 'hist-text';
+      text.append(Object.assign(document.createElement('b'), { textContent: h.t }), Object.assign(document.createElement('small'), { textContent: `${h.d === 'in' ? tl('PC → Telefon') : tl('Telefon → PC')} · ${ago(h.at)}` }));
+      main.append(text);
+      main.onclick = async () => {
+        haptic();
+        try {
+          await navigator.clipboard.writeText(h.t);
+          toast(tl('Telefona kopyalandı'));
+        } catch {
+          $('clipText').value = h.t; // Safari izin vermezse kutuya koy
+          toast(tl('Metin kutuya kondu, oradan kopyalayabilirsin'));
+        }
+      };
+      const send = document.createElement('button');
+      send.className = 'hist-send';
+      send.setAttribute('aria-label', tl('PC panosuna gönder'));
+      send.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>';
+      send.onclick = () => {
+        if (sendJson({ type: 'clipboard-set', text: h.t })) { haptic(); addHist(h.t, 'out'); } else toast(tl('Bilgisayara bağlı değil'));
+      };
+      li.append(main, send);
+      return li;
+    }),
+  );
+}
+function addHist(t, d) {
+  if (!t || !t.trim() || t.length > 1000) return; // uzun metin (ör. büyük yapıştırma) tutulmaz
+  hist = [{ t, d, at: Date.now() }, ...hist.filter((h) => h.t !== t)].slice(0, 10);
+  try {
+    localStorage.setItem('clipHist', JSON.stringify(hist));
+  } catch {
+    // depolama kapalı
+  }
+  renderHist();
+}
+$('clipHistClear').onclick = () => {
+  haptic();
+  hist = [];
+  try {
+    localStorage.removeItem('clipHist');
+  } catch {
+    // depolama kapalı
+  }
+  renderHist();
+};
+renderHist();
+
 let clipWaiter = null;
 async function clipFromPc() {
   if (!connected) return toast(tl('Bilgisayara bağlı değil'));
@@ -98,6 +168,7 @@ async function clipFromPc() {
     setTimeout(() => reject(new Error('zaman aşımı')), 5000);
   });
   sendJson({ type: 'clipboard-get' });
+  textPromise.then((t) => addHist(t, 'in'), () => {});
   try {
     // Safari: panoya yazma dokunma anında başlatılmalı; metin sonradan gelen bir söz (promise) olarak verilir
     if (window.ClipboardItem && navigator.clipboard?.write) {
@@ -126,7 +197,8 @@ async function clipFromPhone() {
   try {
     const t = await navigator.clipboard.readText();
     if (!t) return toast(tl('Telefonun panosu boş'));
-    if (!sendJson({ type: 'clipboard-set', text: t })) toast(tl('Bilgisayara bağlı değil'));
+    if (sendJson({ type: 'clipboard-set', text: t })) addHist(t, 'out');
+    else toast(tl('Bilgisayara bağlı değil'));
   } catch {
     toast(tl('Pano okunamadı; metni kutuya yapıştır'));
   }
@@ -134,8 +206,10 @@ async function clipFromPhone() {
 function sendClipText(paste) {
   const t = $('clipText').value;
   if (!t) return toast(tl('Önce bir metin yaz veya yapıştır'));
-  if (sendJson({ type: 'clipboard-set', text: t, paste })) haptic();
-  else toast(tl('Bilgisayara bağlı değil'));
+  if (sendJson({ type: 'clipboard-set', text: t, paste })) {
+    haptic();
+    addHist(t, 'out');
+  } else toast(tl('Bilgisayara bağlı değil'));
 }
 // Yön seçici: Telefon → PC (yaz/yapıştır, gönder) veya PC → Telefon (PC panosunu al)
 let clipDir = 'toPc';

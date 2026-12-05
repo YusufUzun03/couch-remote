@@ -106,13 +106,13 @@ function currentPosition() {
 function renderMedia() {
   if (views.remote.hidden) return;
   const active = !!media.active;
-  $('np').hidden = !active; // çalan bir şey yoksa kart hiç görünmez
+  // The card stays visible when nothing plays: its transport buttons still drive the PC
   $('np').classList.toggle('empty', !active || !$('npThumb').getAttribute('src'));
   $('npTitle').textContent = active ? media.title || tl('Başlıksız') : tl('Çalan bir şey yok');
   $('npArtist').textContent = active ? media.artist || '' : tl('Bilgisayarda bir şey oynatınca burada görünür');
   $('npApp').textContent = active ? media.app || '' : '';
   $('ppBtn').classList.toggle('playing', active && !!media.playing);
-  $('ppLabel').textContent = active && media.playing ? tl('Duraklat') : tl('Oynat');
+  $('ppBtn').setAttribute('aria-label', active && media.playing ? tl('Duraklat') : tl('Oynat'));
   const dur = media.duration || 0;
   $('npBar').hidden = !(active && dur > 0);
   if (!seeking) {
@@ -121,7 +121,7 @@ function renderMedia() {
     $('npPos').textContent = fmt(currentPosition());
   }
   seek.style.setProperty('--p', `${dur > 0 ? (Number(seek.value) / Number(seek.max)) * 100 : 0}%`);
-  $('npDur').textContent = fmt(dur);
+  $('npDur').textContent = `−${fmt(dur - Number(seek.value))}`; // time left, as in the prototype
 }
 // Çalan kart konumu: yalnızca Kumanda ekranı görünürken ve sayfa öndeyken güncellenir
 let mediaTimer = 0;
@@ -138,6 +138,7 @@ document.addEventListener('visibilitychange', syncMediaTimer);
 seek.addEventListener('pointerdown', () => (seeking = true));
 seek.addEventListener('input', () => {
   $('npPos').textContent = fmt(Number(seek.value));
+  $('npDur').textContent = `−${fmt(Number(seek.max) - Number(seek.value))}`;
   seek.style.setProperty('--p', `${(Number(seek.value) / Number(seek.max)) * 100}%`);
 });
 seek.addEventListener('change', () => {
@@ -184,9 +185,16 @@ volSlider.addEventListener('change', () => {
 });
 pressFeedback($('muteBtn'));
 $('muteBtn').onclick = () => sendJson({ type: 'volume', mute: !lastVolume?.muted });
+pressFeedback($('deskBtn'));
+$('deskBtn').onclick = () => sendJson({ type: 'combo', char: 'd', mods: ['win'] }); // Win+D: show desktop
+
+// The volume bar's right button opens the mixer sheet, which also holds the output picker
+let outDevices = [];
+let mixApps = [];
+const syncMixBtn = () => ($('mixBtn').hidden = mixApps.length === 0 && outDevices.length < 2);
+pressFeedback($('mixBtn'));
 
 // ---- ses çıkış cihazı: PC'deki varsayılan hoparlörü telefondan değiştir
-let outDevices = [];
 // "Kulaklıklar (HyperX Cloud III)" → ana ad + parantez içi ayrıntı
 const splitName = (n) => {
   const m = /^(.*?)\s*\((.*)\)\s*$/.exec(n);
@@ -196,6 +204,7 @@ export function onAudioDevices(m) {
   outDevices = m.devices ?? [];
   const cur = outDevices.find((d) => d.default);
   $('outBtn').hidden = outDevices.length < 2; // tek cihaz varsa seçecek bir şey yok
+  syncMixBtn();
   $('outName').textContent = cur ? splitName(cur.name).main : '–';
   renderOutList();
 }
@@ -227,7 +236,6 @@ function renderOutList() {
 }
 
 // ---- uygulama başına ses (karıştırıcı)
-let mixApps = [];
 const mixDragging = new Set(); // parmak altındaki kaydırıcılar: PC'den gelen değer onları zıplatmasın
 const mixRows = new Map(); // id → { row, range, pct, mute }
 const mixLastSend = {};
@@ -319,9 +327,7 @@ export function onMixer(m) {
   const next = m.apps ?? [];
   const rebuild = mixKey(next) !== mixKey(mixApps);
   mixApps = next;
-  $('mixBtn').hidden = mixApps.length === 0;
-  const names = mixApps.filter((a) => a.active).map((a) => tl(a.name));
-  $('mixSummary').textContent = names.length ? names.slice(0, 3).join(', ') : tl('{n} uygulama', { n: mixApps.length });
+  syncMixBtn();
   if (!$('mixerSheet').hidden) renderMixer(rebuild);
 }
 $('mixBtn').onclick = () => {

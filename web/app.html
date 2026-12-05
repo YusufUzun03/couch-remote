@@ -119,7 +119,6 @@
       <span id="lat"></span>
       <button id="timerPill" hidden><svg class="ic sm"><use href="#i-timer"/></svg><span></span></button>
     </div>
-    <button class="icon-btn" id="kbdBtn" aria-label="Klavye"><svg class="ic"><use href="#i-keyboard"/></svg></button>
     <button class="icon-btn" id="powerBtn" aria-label="Güç" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-power"/></svg></button>
     <button class="icon-btn" id="settingsBtn" aria-label="Ayarlar"><svg class="ic"><use href="#i-gear"/></svg></button>
   </header>
@@ -133,7 +132,7 @@
 
   <!-- Touchpad -->
   <div class="view" id="v-pad">
-    <div class="pad-mode"><div class="seg mini" id="padMode"><button data-v="touch">Touchpad</button><button data-v="air">Hava faresi</button></div><button class="icon-btn pad-help" id="padHelp" aria-label="Jestler">?</button></div>
+    <div class="padwrap">
     <div id="pad" role="application" aria-label="Touchpad" aria-describedby="hint" tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter">
       <i class="finger-glow" id="fingerGlow"></i>
       <div id="airHint">
@@ -143,7 +142,13 @@
         <p>İki parmak: kaydır · bırakınca imleç durur</p>
         <p class="air-note" id="airNote"></p>
       </div>
-      <div id="hint"><p>Kaydır: imleç · Dokun: tık · İki parmakla kaydır: sayfa</p></div>
+      <div class="pad-mid" aria-hidden="true"><span><svg class="ic"><use href="#i-touchpad"/></svg>Parmağını sürükle</span></div>
+      <div id="hint"><span>1 parmak · imleç</span><span>2 · kaydır</span><span>3 · masaüstü</span></div>
+    </div>
+    <footer id="btns">
+      <div class="mb" data-bit="1" role="button" tabindex="0"><svg class="ic sm" aria-hidden="true"><use href="#i-mouse-l"/></svg><span>Sol tık</span></div>
+      <div class="mb" data-bit="2" role="button" tabindex="0"><svg class="ic sm" aria-hidden="true"><use href="#i-mouse-r"/></svg><span>Sağ tık</span></div>
+    </footer>
     </div>
     <div id="nudge" hidden role="group" aria-label="İmleç yön düğmeleri">
       <button class="nb" data-d="0,-1" aria-label="İmleç yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
@@ -151,99 +156,65 @@
       <button class="nb" data-d="-1,0" aria-label="İmleç sola"><svg class="ic"><use href="#i-left"/></svg></button>
       <button class="nb" data-d="1,0" aria-label="İmleç sağa"><svg class="ic"><use href="#i-right"/></svg></button>
     </div>
-    <footer id="btns">
-      <div class="mb" data-bit="1" role="button" tabindex="0"><span>Sol tık</span></div>
-      <div class="mb" data-bit="2" role="button" tabindex="0"><span>Sağ tık</span></div>
-    </footer>
-  </div>
-
-  <!-- Klavye -->
-  <div class="view" id="v-kbd" hidden>
-    <div class="kbd-head">
-      <div class="seg mini" id="kbdMode">
-        <button data-v="keys">Tuşlar</button>
-        <button data-v="text">Metin çubuğu</button>
-      </div>
+    <div class="dock">
+      <button id="kbdBtn" class="dock-kbd" aria-expanded="false" aria-controls="v-kbd"><svg class="ic sm" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Klavye</span></button>
+      <button id="airBtn" aria-pressed="false"><svg class="ic sm" aria-hidden="true"><use href="#i-gauge"/></svg><span>Hava faresi</span></button>
+      <button id="padHelp"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span>Jestler</span></button>
     </div>
-    <div id="miniPad" role="application" aria-label="Touchpad" tabindex="0"><span>touchpad</span></div>
-    <textarea id="typer" rows="3" aria-label="Bilgisayara yaz"
-      autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter"></textarea>
-    <div class="strip" id="strip">
-      <button class="sk" data-sk="esc">esc</button>
-      <button class="sk" data-sk="tab">tab</button>
-      <button class="sk mod" data-mod="ctrl">ctrl</button>
-      <button class="sk mod" data-mod="alt">alt</button>
-      <button class="sk mod" data-mod="win">win</button>
-      <button class="sk mod text-only" data-mod="shift" aria-label="Shift"><svg class="ic"><use href="#i-shift"/></svg></button>
-      <span class="strip-gap"></span>
-      <button class="sk ar" data-sk="left" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
-      <button class="sk ar" data-sk="up" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
-      <button class="sk ar" data-sk="down" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
-      <button class="sk ar" data-sk="right" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
-    </div>
-    <div id="kb" role="group" aria-label="Klavye"></div>
-    <p class="note-sm text-only" id="modNote">iPhone klavyesiyle yaz: otomatik düzeltme ve dikte de çalışır. <b>ctrl</b>, <b>alt</b>, <b>win</b> bir sonraki harfle kısayol olur (ör. ctrl + c).</p>
   </div>
 
   <!-- Kumanda -->
   <div class="view" id="v-remote" hidden>
-    <div id="np" class="empty pc-only" hidden>
-      <div class="np-top">
-        <div class="np-art">
-          <img id="npThumb" alt="">
-          <div class="np-art-ph"><svg class="ic"><use href="#i-play"/></svg></div>
+    <div class="seg r-seg" id="rSeg" role="group" aria-label="Kumanda hedefi"><button id="rSegPc" class="on">PC</button><button id="rSegTv">TV</button></div>
+    <div class="r-scroll pc-only" id="rPc">
+      <div id="np" class="empty">
+        <div class="np-top">
+          <div class="np-art">
+            <img id="npThumb" alt="">
+            <div class="np-art-ph"><svg class="ic"><use href="#i-play"/></svg></div>
+          </div>
+          <div class="np-text">
+            <div id="npTitle">Çalan bir şey yok</div>
+            <div class="np-sub"><span id="npArtist"></span><span id="npApp"></span></div>
+          </div>
         </div>
-        <div class="np-text">
-          <div id="npTitle">Çalan bir şey yok</div>
-          <div id="npArtist"></div>
-          <div id="npApp"></div>
+        <div id="npBar" hidden>
+          <input id="npSeek" type="range" min="0" max="1" step="1" value="0" aria-label="Konum">
+          <div class="times"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+        </div>
+        <div class="np-trans">
+          <button data-media="prev" aria-label="Önceki"><svg class="ic"><use href="#i-prev"/></svg></button>
+          <button data-seekby="-10" aria-label="10 saniye geri"><svg class="ic"><use href="#i-back10"/></svg></button>
+          <button data-media="playpause" id="ppBtn" aria-label="Oynat"><svg class="ic play"><use href="#i-play"/></svg><svg class="ic pause"><use href="#i-pause"/></svg></button>
+          <button data-seekby="10" aria-label="10 saniye ileri"><svg class="ic"><use href="#i-fwd10"/></svg></button>
+          <button data-media="next" aria-label="Sonraki"><svg class="ic"><use href="#i-next"/></svg></button>
         </div>
       </div>
-      <div id="npBar" hidden>
-        <input id="npSeek" type="range" min="0" max="1" step="1" value="0" aria-label="Konum">
-        <div class="times"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+      <div id="dpad">
+        <button class="d dir-up" data-key="up" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
+        <button class="d dir-left" data-key="left" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button class="d ok" data-key="enter">Tamam</button>
+        <button class="d dir-right" data-key="right" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
+        <button class="d dir-down" data-key="down" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
       </div>
-    </div>
-    <div id="dpad" class="pc-only">
-      <button class="d dir-up" data-key="up" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
-      <button class="d dir-left" data-key="left" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
-      <button class="d ok" data-key="enter">Tamam</button>
-      <button class="d dir-right" data-key="right" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
-      <button class="d dir-down" data-key="down" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
-    </div>
-    <div class="rrow pc-only">
-      <div class="rcell"><button class="rb" data-key="esc" aria-label="Geri"><svg class="ic"><use href="#i-back"/></svg></button><span class="rlabel">Geri</span></div>
-      <div class="rcell"><button class="rb" data-combo="f" id="fsPill" aria-label="Tam ekran"><svg class="ic"><use href="#i-fullscreen"/></svg></button><span class="rlabel" id="fsLabel">Tam ekran</span></div>
-      <div class="rcell"><button class="rb prim" data-media="playpause" id="ppBtn" aria-label="Oynat/Duraklat"><svg class="ic play"><use href="#i-play"/></svg><svg class="ic pause"><use href="#i-pause"/></svg></button><span class="rlabel" id="ppLabel">Oynat</span></div>
-      <div class="rcell"><button class="rb" id="muteBtn" aria-label="Sessiz"><svg class="ic on-icon"><use href="#i-vol-down"/></svg><svg class="ic off-icon"><use href="#i-mute"/></svg></button><span class="rlabel">Sessiz</span></div>
-    </div>
-    <div class="srow pc-only">
-      <button data-media="prev" aria-label="Önceki"><svg class="ic"><use href="#i-prev"/></svg></button>
-      <button data-seekby="-10" aria-label="10 saniye geri"><svg class="ic"><use href="#i-back10"/></svg></button>
-      <button data-seekby="10" aria-label="10 saniye ileri"><svg class="ic"><use href="#i-fwd10"/></svg></button>
-      <button data-media="next" aria-label="Sonraki"><svg class="ic"><use href="#i-next"/></svg></button>
-    </div>
-    <div id="soundCard" class="pc-only">
-    <div class="volume">
-      <input id="volSlider" type="range" min="0" max="100" step="1" value="0" aria-label="Ses seviyesi">
-      <span id="volPct">–</span>
-    </div>
-    <div class="sound-extras">
-    <button id="mixBtn" class="out-row" hidden><svg class="ic sm"><use href="#i-mixer"/></svg><span><small>Uygulama sesleri</small><b id="mixSummary">–</b></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-    <button id="outBtn" class="out-row" hidden><svg class="ic sm"><use href="#i-vol-down"/></svg><span><small>Ses çıkışı</small><b id="outName">–</b></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-    </div>
-    </div>
-
-    <div id="ctx" class="pc-only" hidden>
-      <div class="ctx-title" id="ctxTitle" hidden></div>
-      <div class="ctx-row" id="ctxBtns"></div>
+      <div class="trio">
+        <button data-key="esc"><svg class="ic"><use href="#i-back"/></svg><span>Geri</span></button>
+        <button data-combo="f" id="fsPill"><svg class="ic"><use href="#i-fullscreen"/></svg><span id="fsLabel">Tam ekran</span></button>
+        <button id="deskBtn"><svg class="ic"><use href="#i-house"/></svg><span>Masaüstü</span></button>
+      </div>
+      <div id="ctx" hidden>
+        <div class="section-title">Oynatıcı</div>
+        <div class="ctx-title" id="ctxTitle" hidden></div>
+        <div class="ctx-row" id="ctxBtns"></div>
+      </div>
     </div>
 
     <!-- LG TV kumandası (PC aracı olarak çalışır) -->
-    <div id="tvRemote" hidden>
+    <div id="tvRemote" class="r-scroll" hidden>
       <div class="tv-head">
+        <button class="tv-badge" id="tvSetup" aria-label="TV ayarları"><svg class="ic"><use href="#i-tv"/></svg></button>
         <div class="tv-title"><b id="tvName">TV</b><small id="tvState"></small></div>
-        <button class="pill" id="tvSetup" aria-label="TV ayarları"><svg class="ic"><use href="#i-tv"/></svg></button>
+        <button class="pill" id="tvInputsBtn" hidden>Giriş</button>
       </div>
       <div class="tv-note" id="tvNote" hidden>
         <svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>
@@ -255,18 +226,21 @@
         <button class="pill accent" id="tvNoteBtn"></button>
       </div>
       <div id="tvBody">
-        <div id="tvDpad">
-          <button class="d dir-up" data-tv="key" data-name="UP" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
-          <button class="d dir-left" data-tv="key" data-name="LEFT" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
-          <button class="d ok" data-tv="key" data-name="ENTER">Tamam</button>
-          <button class="d dir-right" data-tv="key" data-name="RIGHT" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
-          <button class="d dir-down" data-tv="key" data-name="DOWN" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
+        <div class="tv-mid">
+          <div class="pill2"><button data-tv="vol-up" aria-label="Ses +"><svg class="ic"><use href="#i-add"/></svg></button><span>Ses</span><button data-tv="vol-down" aria-label="Ses −"><svg class="ic"><use href="#i-minus"/></svg></button></div>
+          <div id="tvDpad">
+            <button class="d dir-up" data-tv="key" data-name="UP" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
+            <button class="d dir-left" data-tv="key" data-name="LEFT" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
+            <button class="d ok" data-tv="key" data-name="ENTER">Tamam</button>
+            <button class="d dir-right" data-tv="key" data-name="RIGHT" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
+            <button class="d dir-down" data-tv="key" data-name="DOWN" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
+          </div>
+          <div class="pill2"><button data-tv="ch-up" aria-label="Kanal +"><svg class="ic"><use href="#i-up"/></svg></button><span>Kanal</span><button data-tv="ch-down" aria-label="Kanal −"><svg class="ic"><use href="#i-down"/></svg></button></div>
         </div>
-        <div class="rrow">
-          <div class="rcell"><button class="rb" data-tv="key" data-name="BACK" aria-label="Geri"><svg class="ic"><use href="#i-back"/></svg></button><span class="rlabel">Geri</span></div>
-          <div class="rcell"><button class="rb" data-tv="key" data-name="HOME" aria-label="Ana ekran"><svg class="ic"><use href="#i-house"/></svg></button><span class="rlabel">Ana ekran</span></div>
-          <div class="rcell"><button class="rb" id="tvMute" aria-label="Sessiz"><svg class="ic on-icon"><use href="#i-vol-down"/></svg><svg class="ic off-icon"><use href="#i-mute"/></svg></button><span class="rlabel">Sessiz</span></div>
-          <div class="rcell"><button class="rb" id="tvOff" aria-label="TV'yi kapat"><svg class="ic"><use href="#i-power"/></svg></button><span class="rlabel">Kapat</span></div>
+        <div class="trio">
+          <button data-tv="key" data-name="BACK"><svg class="ic"><use href="#i-back"/></svg><span>Geri</span></button>
+          <button data-tv="key" data-name="HOME"><svg class="ic"><use href="#i-house"/></svg><span>Ana ekran</span></button>
+          <button id="tvMute"><svg class="ic on-icon"><use href="#i-vol-down"/></svg><svg class="ic off-icon"><use href="#i-mute"/></svg><span>Sessiz</span></button>
         </div>
         <div class="srow tv-transport">
           <button class="t" data-tv="rew" aria-label="Geri sar"><svg class="ic"><use href="#i-rew"/></svg></button>
@@ -274,39 +248,24 @@
           <button class="t" data-tv="pause" aria-label="Duraklat"><svg class="ic"><use href="#i-pause"/></svg></button>
           <button class="t" data-tv="ff" aria-label="İleri sar"><svg class="ic"><use href="#i-ff"/></svg></button>
         </div>
-        <div class="volume tv-volume" data-cap="vol">
-          <input id="tvVol" type="range" min="0" max="100" step="1" value="0" aria-label="TV ses seviyesi">
-          <span id="tvVolPct">–</span>
-        </div>
-        <div class="tv-row">
-          <button class="pill" data-tv="vol-down">Ses −</button>
-          <button class="pill" data-tv="vol-up">Ses +</button>
-          <button class="pill" data-tv="ch-down">Kanal −</button>
-          <button class="pill" data-tv="ch-up">Kanal +</button>
-        </div>
         <div class="section-title" data-cap="apps">Uygulamalar</div>
-        <div class="chips" id="tvApps" data-cap="apps"></div>
-        <div class="section-title" id="tvInputsTitle" data-cap="inputs">Girişler</div>
-        <div class="chips" id="tvInputs" data-cap="inputs"></div>
-        <div class="section-title" data-cap="link">Link aç</div>
-        <form class="tv-type" id="tvLinkForm" action="#" data-cap="link" novalidate>
-          <input id="tvLink" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="YouTube veya başka bir link" aria-label="TV'de açılacak link">
-          <button class="pill accent" type="submit">Aç</button>
-          <button class="pill" type="button" id="tvLinkPaste">Yapıştır</button>
-        </form>
-        <div class="section-title" data-cap="text">Yaz</div>
-        <form class="tv-type" id="tvTypeForm" action="#" data-cap="text">
-          <input id="tvText" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="TV'deki arama kutusuna yaz" aria-label="TV'ye yaz">
-          <button class="pill accent" type="submit">Gönder</button>
-          <button class="pill" type="button" id="tvBksp" aria-label="Sil">⌫</button>
-        </form>
-        <div class="section-title" data-cap="pointer">İmleç</div>
-        <div id="tvPad" data-cap="pointer" role="application" aria-label="TV imleci" tabindex="0"><span>Sihirli kumanda gibi sür, dokun = tıkla</span></div>
-        <div class="tv-row" data-cap="pointer">
-          <button class="pill" data-tv="scroll" data-dy="-12" aria-label="Yukarı kaydır"><svg class="ic"><use href="#i-up"/></svg>Kaydır</button>
-          <button class="pill" data-tv="scroll" data-dy="12" aria-label="Aşağı kaydır"><svg class="ic"><use href="#i-down"/></svg>Kaydır</button>
+        <div class="chips wrap" id="tvApps" data-cap="apps"></div>
+        <div class="trio">
+          <button id="tvTypeBtn"><svg class="ic"><use href="#i-keyboard"/></svg><span>Yaz</span></button>
+          <button id="tvPadBtn" data-cap="pointer"><svg class="ic"><use href="#i-touchpad"/></svg><span>İmleç</span></button>
+          <button id="tvOff" aria-label="TV'yi kapat"><svg class="ic"><use href="#i-power"/></svg><span>Kapat</span></button>
         </div>
       </div>
+    </div>
+    <div class="vbar pc-only" id="soundCard">
+      <button class="vb" id="muteBtn" aria-label="Sessiz"><svg class="ic on-icon"><use href="#i-vol-down"/></svg><svg class="ic off-icon"><use href="#i-mute"/></svg></button>
+      <input id="volSlider" type="range" min="0" max="100" step="1" value="0" aria-label="Ses seviyesi">
+      <span id="volPct">–</span>
+      <button class="vb" id="mixBtn" aria-label="Uygulama sesleri" hidden><svg class="ic"><use href="#i-mixer"/></svg></button>
+    </div>
+    <div class="vbar tv-only" id="tvVbar" hidden>
+      <input id="tvVol" type="range" min="0" max="100" step="1" value="0" aria-label="TV ses seviyesi">
+      <span id="tvVolPct">–</span>
     </div>
   </div>
 
@@ -338,9 +297,10 @@
 
   <!-- Aktar: pano ve dosya -->
   <div class="view" id="v-share" hidden>
-    <div class="section-title first">Ekran</div>
-    <div class="card-list">
-      <button class="row-btn" id="shotOpen"><span class="badge"><svg class="ic"><use href="#i-photo"/></svg></span><div><b>Ekran görüntüsü al</b><small>Bilgisayarın ekranı telefonda açılır; kaydedebilir veya paylaşabilirsin</small></div></button>
+    <div class="share-tiles">
+      <button class="share-tile main" id="shotOpen"><span class="badge"><svg class="ic"><use href="#i-photo"/></svg></span><span><b>Ekran görüntüsü al</b><small>PC ekranı telefonda açılır</small></span></button>
+      <label class="share-tile" for="filePick"><span class="badge"><svg class="ic"><use href="#i-upload"/></svg></span><span><b>Dosya gönder</b><small>Foto, belge</small></span></label>
+      <button class="share-tile" id="openUploads"><span class="badge gray"><svg class="ic"><use href="#i-folder"/></svg></span><span><b>Klasörü bilgisayarda aç</b><small>Gönderilenleri gör</small></span></button>
     </div>
     <div class="section-title">Pano</div>
     <div class="clip-card">
@@ -349,13 +309,37 @@
       <button class="btn-primary" id="clipMain">PC panosuna gönder</button>
       <button class="link-btn" id="clipTextPaste">Gönder ve yapıştır</button>
     </div>
-    <div class="section-title">Dosya gönder</div>
-    <div class="card-list">
-      <label class="row-btn" for="filePick"><span class="badge"><svg class="ic"><use href="#i-photo"/></svg></span><div><b>Fotoğraf veya dosya seç</b><small>İndirilenler › CouchRemote klasörüne kaydedilir</small></div></label>
-      <button class="row-btn" id="openUploads"><span class="badge gray"><svg class="ic"><use href="#i-folder"/></svg></span><div><b>Klasörü bilgisayarda aç</b><small>Gönderilen dosyaları görmek için</small></div></button>
+    <div id="clipHistBox" hidden>
+      <div class="section-title hist-head"><span>Geçmiş</span><button class="link-btn" id="clipHistClear">Temizle</button></div>
+      <ul class="list" id="clipHist"></ul>
     </div>
     <input id="filePick" type="file" multiple hidden>
     <ul class="list" id="uploads" hidden></ul>
+  </div>
+
+  <!-- Klavye çekmecesi: touchpad'in altında açılır, touchpad görünür kalır -->
+  <div id="v-kbd" role="region" aria-label="Klavye" hidden>
+    <div class="seg" id="kbdMode">
+      <button data-v="keys">Tuşlar</button>
+      <button data-v="text">Yazı</button>
+    </div>
+    <textarea id="typer" rows="3" aria-label="Bilgisayara yaz"
+      autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter"></textarea>
+    <div class="strip" id="strip">
+      <button class="sk" data-sk="esc">esc</button>
+      <button class="sk" data-sk="tab">tab</button>
+      <button class="sk mod" data-mod="ctrl">ctrl</button>
+      <button class="sk mod" data-mod="alt">alt</button>
+      <button class="sk mod" data-mod="win">win</button>
+      <button class="sk mod text-only" data-mod="shift" aria-label="Shift"><svg class="ic"><use href="#i-shift"/></svg></button>
+      <span class="strip-gap"></span>
+      <button class="sk ar" data-sk="left" aria-label="Sol"><svg class="ic"><use href="#i-left"/></svg></button>
+      <button class="sk ar" data-sk="up" aria-label="Yukarı"><svg class="ic"><use href="#i-up"/></svg></button>
+      <button class="sk ar" data-sk="down" aria-label="Aşağı"><svg class="ic"><use href="#i-down"/></svg></button>
+      <button class="sk ar" data-sk="right" aria-label="Sağ"><svg class="ic"><use href="#i-right"/></svg></button>
+    </div>
+    <div id="kb" role="group" aria-label="Klavye"></div>
+    <p class="note-sm text-only" id="modNote">iPhone klavyesiyle yaz: otomatik düzeltme ve dikte de çalışır. <b>ctrl</b>, <b>alt</b>, <b>win</b> bir sonraki harfle kısayol olur (ör. ctrl + c).</p>
   </div>
 
   <nav id="tabs" aria-label="Ana gezinme">
@@ -431,6 +415,7 @@
 <section class="sheet" id="mixerSheet" hidden>
   <div class="grabber"></div>
   <h3>Uygulama sesleri</h3>
+  <button id="outBtn" class="out-row" hidden><svg class="ic sm"><use href="#i-vol-down"/></svg><span><small>Ses çıkışı</small><b id="outName">–</b></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
   <div class="card-list mixer" id="mixList"></div>
   <p class="hint-sm" id="mixEmpty" hidden>Şu an ses çıkaran uygulama yok. Bir uygulama ses çalmaya başlayınca burada görünür.</p>
   <p class="hint-sm">Her uygulamanın sesi ayrı ayarlanır (Windows ses karıştırıcısıyla aynı). Ana ses seviyesi Kumanda ekranındaki çubuktur.</p>
@@ -441,6 +426,38 @@
   <h3>Ses çıkışı</h3>
   <div class="card-list settings" id="outList"></div>
   <p class="hint-sm">Bilgisayarın varsayılan hoparlörü değişir. Ses yönlendirmesini başka bir program yönetiyorsa (ör. SteelSeries Sonar) o program seçimi geri alabilir.</p>
+</section>
+
+<section class="sheet tv-sheet" id="tvInputSheet" hidden>
+  <div class="grabber"></div>
+  <h3>Girişler</h3>
+  <div class="chips wrap" id="tvInputs"></div>
+</section>
+
+<section class="sheet tv-sheet" id="tvTypeSheet" hidden>
+  <div class="grabber"></div>
+  <h3>Yaz</h3>
+  <form class="tv-type" id="tvTypeForm" action="#" data-cap="text">
+    <input id="tvText" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="TV'deki arama kutusuna yaz" aria-label="TV'ye yaz">
+    <button class="pill accent" type="submit">Gönder</button>
+    <button class="pill" type="button" id="tvBksp" aria-label="Sil">⌫</button>
+  </form>
+  <div class="section-title" data-cap="link">Link aç</div>
+  <form class="tv-type" id="tvLinkForm" action="#" data-cap="link" novalidate>
+    <input id="tvLink" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="YouTube veya başka bir link" aria-label="TV'de açılacak link">
+    <button class="pill accent" type="submit">Aç</button>
+    <button class="pill" type="button" id="tvLinkPaste">Yapıştır</button>
+  </form>
+</section>
+
+<section class="sheet tv-sheet" id="tvPadSheet" hidden>
+  <div class="grabber"></div>
+  <h3>İmleç</h3>
+  <div id="tvPad" role="application" aria-label="TV imleci" tabindex="0"><span>Sihirli kumanda gibi sür, dokun = tıkla</span></div>
+  <div class="tv-row">
+    <button class="pill" data-tv="scroll" data-dy="-12" aria-label="Yukarı kaydır"><svg class="ic"><use href="#i-up"/></svg>Kaydır</button>
+    <button class="pill" data-tv="scroll" data-dy="12" aria-label="Aşağı kaydır"><svg class="ic"><use href="#i-down"/></svg>Kaydır</button>
+  </div>
 </section>
 
 <section class="sheet" id="fixSheet" hidden>
@@ -527,77 +544,98 @@
 
 <section class="sheet" id="settingsSheet" hidden>
   <div class="grabber"></div>
-  <h3>Ayarlar</h3>
-  <div class="card-list settings">
-    <button class="set-row link" id="openTour"><span>Tanıtım turunu göster<small>Ekranların ne işe yaradığını kısaca anlatır</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-    <button class="set-row link" id="openFix"><span>Bağlantı sorun giderici<small>Bağlanamıyor ya da telefon kayıtlı görünmüyorsa</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-    <button class="set-row link" id="openPower"><span>Güç ve sahneler<small>Uyut, kilitle, uyku zamanlayıcısı, film modu</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-  </div>
-  <div class="section-title">Cihazlar ve kısayollar</div>
-  <div class="card-list settings">
-    <button class="set-row link" id="openTv"><span>Televizyonlar<small id="tvRowNote">Televizyonu telefondan kumanda et</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-    <button class="set-row link" id="openSiri"><span>Siri ve Kestirmeler<small>"Hey Siri, TV modunu aç", Eylem Düğmesi, Kontrol Merkezi</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-  </div>
-  <div class="section-title">Touchpad</div>
-  <div class="card-list settings">
-    <div class="set-row"><span>İmleç hızı</span><input type="range" id="setSens" min="0.4" max="2.2" step="0.1"><output id="setSensOut"></output></div>
-    <div class="set-row"><span>Hava faresi hızı<small>Telefonu çevirdikçe imlecin ne kadar gideceği</small></span><input type="range" id="setAirSens" min="0.4" max="2.5" step="0.1"><output id="setAirSensOut"></output></div>
-    <div class="set-row"><span>Kaydırma hızı</span><input type="range" id="setScroll" min="0.4" max="2.5" step="0.1"><output id="setScrollOut"></output></div>
-    <label class="set-row"><span>Pinch ile yakınlaştırma<small>İki parmağı açıp kapatınca Ctrl + tekerlek: tarayıcı ve belgelerde büyütür/küçültür</small></span><input type="checkbox" switch id="setPinch"></label>
-    <label class="set-row"><span>Doğal kaydırma<small>Parmak yukarı → sayfa aşağı (iPhone gibi)</small></span><input type="checkbox" switch id="setNatural"></label>
-    <label class="set-row"><span>Sol el modu<small>Sol/Sağ tık düğmelerinin yeri değişir</small></span><input type="checkbox" switch id="setLefty"></label>
-  </div>
-  <div class="section-title">Klavye</div>
-  <div class="card-list settings">
-    <div class="set-row col"><span>Ekran klavyesi düzeni<small>Bilgisayarındaki klavye düzenine uygun olanı seç</small></span>
-      <div class="seg small" id="setKbLayout" role="group" aria-label="Ekran klavyesi düzeni"><button data-v="tr">Türkçe Q</button><button data-v="us">English (US)</button></div>
+  <div class="st-head"><button class="st-back" id="setBack" hidden aria-label="Geri"><svg class="ic sm st-back-ic"><use href="#i-chevron"/></svg><span>Ayarlar</span></button><h3 id="setTitle">Ayarlar</h3></div>
+  <div class="st-page" data-page="root">
+    <div class="card-list settings">
+      <button class="set-row link" data-go="look"><span>Görünüm</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="pad"><span>Touchpad</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="kb"><span>Klavye</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="conn"><span>Bağlantı</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="tv"><span>TV</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+    </div>
+    <div class="card-list settings">
+      <button class="set-row link" id="openPower"><span>Güç ve sahneler<small>Uyut, kilitle, uyku zamanlayıcısı, film modu</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" id="openSiri"><span>Siri ve Kestirmeler<small>"Hey Siri, TV modunu aç", Eylem Düğmesi, Kontrol Merkezi</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+    </div>
+    <div class="card-list settings">
+      <button class="set-row link" data-go="about"><span>Hakkında</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
   </div>
-  <div class="section-title">Görünüm</div>
-  <div class="card-list settings">
-    <div class="set-row col"><span>Tema<small>Yatak modu açıkken her zaman koyu</small></span>
-      <div class="seg small" id="setTheme" role="group" aria-label="Tema"><button data-v="auto">Otomatik</button><button data-v="dark">Koyu</button><button data-v="light">Açık</button></div>
+  <div class="st-page" data-page="look" data-title="Görünüm" hidden>
+    <div class="st-prev" id="themePrev" aria-hidden="true">
+      <div class="pv-bar"><i></i><b></b></div>
+      <div class="pv-pad"><em></em></div>
+      <div class="pv-tabs"><i class="on"></i><i></i><i></i><i></i></div>
     </div>
-    <div class="set-row col"><span>Vurgu rengi</span>
-      <div class="swatches" id="setAccent" role="group" aria-label="Vurgu rengi">
-        <button data-v="blue" style="--sw:#0a84ff" aria-label="Mavi"></button>
-        <button data-v="purple" style="--sw:#bf5af2" aria-label="Mor"></button>
-        <button data-v="pink" style="--sw:#ff375f" aria-label="Pembe"></button>
-        <button data-v="orange" style="--sw:#ff9f0a" aria-label="Turuncu"></button>
-        <button data-v="green" style="--sw:#30d158" aria-label="Yeşil"></button>
-        <button data-v="graphite" style="--sw:#8e8e93" aria-label="Grafit"></button>
+    <p class="hint-sm center" id="themePrevNote"></p>
+    <div class="card-list settings">
+      <div class="set-row col"><span>Tema<small>Yatak modu açıkken her zaman koyu</small></span>
+        <div class="seg small" id="setTheme" role="group" aria-label="Tema"><button data-v="auto">Otomatik</button><button data-v="dark">Koyu</button><button data-v="light">Açık</button></div>
+      </div>
+      <div class="set-row col"><span>Vurgu rengi</span>
+        <div class="swatches" id="setAccent" role="group" aria-label="Vurgu rengi">
+          <button data-v="blue" style="--sw:#0a84ff" aria-label="Mavi"></button>
+          <button data-v="purple" style="--sw:#bf5af2" aria-label="Mor"></button>
+          <button data-v="pink" style="--sw:#ff375f" aria-label="Pembe"></button>
+          <button data-v="orange" style="--sw:#ff9f0a" aria-label="Turuncu"></button>
+          <button data-v="green" style="--sw:#30d158" aria-label="Yeşil"></button>
+          <button data-v="graphite" style="--sw:#8e8e93" aria-label="Grafit"></button>
+        </div>
+      </div>
+      <div class="set-row col"><span>Dil<small>Otomatik: telefonunun diline göre</small></span>
+        <div class="seg small" id="setLang" role="group" aria-label="Dil"><button data-v="auto">Otomatik</button><button data-v="tr">Türkçe</button><button data-v="en">English</button></div>
+      </div>
+      <label class="set-row"><span>Yatak modu<small>Karanlıkta göz yormayan kehribar renkler</small></span><input type="checkbox" switch id="setBed"></label>
+      <label class="set-row"><span>Akşamları otomatik<small>22:00 – 07:00 arasında yatak modu</small></span><input type="checkbox" switch id="setBedAuto"></label>
+      <label class="set-row"><span>Titreşim</span><input type="checkbox" switch id="setHaptics"></label>
+    </div>
+  </div>
+  <div class="st-page" data-page="pad" data-title="Touchpad" hidden>
+    <div class="card-list settings">
+      <div class="set-row"><span>İmleç hızı</span><input type="range" id="setSens" min="0.4" max="2.2" step="0.1"><output id="setSensOut"></output></div>
+      <div class="set-row"><span>Hava faresi hızı<small>Telefonu çevirdikçe imlecin ne kadar gideceği</small></span><input type="range" id="setAirSens" min="0.4" max="2.5" step="0.1"><output id="setAirSensOut"></output></div>
+      <div class="set-row"><span>Kaydırma hızı</span><input type="range" id="setScroll" min="0.4" max="2.5" step="0.1"><output id="setScrollOut"></output></div>
+      <label class="set-row"><span>Pinch ile yakınlaştırma<small>İki parmağı açıp kapatınca Ctrl + tekerlek: tarayıcı ve belgelerde büyütür/küçültür</small></span><input type="checkbox" switch id="setPinch"></label>
+      <label class="set-row"><span>Doğal kaydırma<small>Parmak yukarı → sayfa aşağı (iPhone gibi)</small></span><input type="checkbox" switch id="setNatural"></label>
+      <label class="set-row"><span>Sol el modu<small>Sol/Sağ tık düğmelerinin yeri değişir</small></span><input type="checkbox" switch id="setLefty"></label>
+    </div>
+    <div class="section-title">Erişilebilirlik</div>
+    <div class="card-list settings">
+      <label class="set-row"><span>İmleç yön düğmeleri<small>VoiceOver veya Anahtar Denetimi kullanıyorsan: touchpad yerine yön düğmeleriyle imleci oynat</small></span><input type="checkbox" switch id="setNudge"></label>
+    </div>
+  </div>
+  <div class="st-page" data-page="kb" data-title="Klavye" hidden>
+    <div class="card-list settings">
+      <div class="set-row col"><span>Ekran klavyesi düzeni<small>Bilgisayarındaki klavye düzenine uygun olanı seç</small></span>
+        <div class="seg small" id="setKbLayout" role="group" aria-label="Ekran klavyesi düzeni"><button data-v="tr">Türkçe Q</button><button data-v="us">English (US)</button></div>
       </div>
     </div>
-    <div class="set-row col"><span>Dil<small>Otomatik: telefonunun diline göre</small></span>
-      <div class="seg small" id="setLang" role="group" aria-label="Dil"><button data-v="auto">Otomatik</button><button data-v="tr">Türkçe</button><button data-v="en">English</button></div>
+  </div>
+  <div class="st-page" data-page="conn" data-title="Bağlantı" hidden>
+    <div class="card-list settings">
+      <div class="set-row col"><span>Ekran açık kalsın<small>Bu süre dokunmazsan telefon normal şekilde kilitlenebilir</small></span>
+        <div class="seg small" id="setScreen"><button data-v="5">5 dk</button><button data-v="10">10 dk</button><button data-v="30">30 dk</button><button data-v="always">Her zaman</button></div>
+      </div>
+      <label class="set-row"><span>Gecikme ayrıntıları</span><input type="checkbox" switch id="setHud"></label>
+      <label class="set-row"><span>Düşük gecikme (WebRTC)<small>Deneysel: hareketi UDP ile gönderir; zayıf Wi-Fi'da takılmayı azaltabilir. Kurulamazsa kendiliğinden eski yola döner.</small></span><input type="checkbox" switch id="setRtc"></label>
+      <button class="set-row link" id="openFix"><span>Bağlantı sorun giderici<small>Bağlanamıyor ya da telefon kayıtlı görünmüyorsa</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
-    <label class="set-row"><span>Yatak modu<small>Karanlıkta göz yormayan kehribar renkler</small></span><input type="checkbox" switch id="setBed"></label>
-    <label class="set-row"><span>Akşamları otomatik<small>22:00 – 07:00 arasında yatak modu</small></span><input type="checkbox" switch id="setBedAuto"></label>
   </div>
-  <div class="section-title">Davranış</div>
-  <div class="card-list settings">
-    <div class="set-row col"><span>Ekran açık kalsın<small>Bu süre dokunmazsan telefon normal şekilde kilitlenebilir</small></span>
-      <div class="seg small" id="setScreen"><button data-v="5">5 dk</button><button data-v="10">10 dk</button><button data-v="30">30 dk</button><button data-v="always">Her zaman</button></div>
+  <div class="st-page" data-page="tv" data-title="TV" hidden>
+    <div class="card-list settings">
+      <button class="set-row link" id="openTv"><span>Televizyonlar<small id="tvRowNote">Televizyonu telefondan kumanda et</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <label class="set-row"><span>Servis öne gelince kumandaya geç<small>Bilgisayarda Netflix, YouTube gibi bir servis açılınca telefon Kumanda sekmesine geçer</small></span><input type="checkbox" switch id="setAutoRemote"></label>
+      <label class="set-row"><span>Servis açılınca tam ekran<small>Netflix, YouTube gibi servisler açılınca tam ekrana geçer</small></span><input type="checkbox" switch id="setFullscreen"></label>
     </div>
-    <label class="set-row"><span>Servis öne gelince kumandaya geç<small>Bilgisayarda Netflix, YouTube gibi bir servis açılınca telefon Kumanda sekmesine geçer</small></span><input type="checkbox" switch id="setAutoRemote"></label>
-    <label class="set-row"><span>Servis açılınca tam ekran<small>Netflix, YouTube gibi servisler açılınca tam ekrana geçer</small></span><input type="checkbox" switch id="setFullscreen"></label>
-    <label class="set-row"><span>Titreşim</span><input type="checkbox" switch id="setHaptics"></label>
   </div>
-  <div class="section-title">Erişilebilirlik</div>
-  <div class="card-list settings">
-    <label class="set-row"><span>İmleç yön düğmeleri<small>VoiceOver veya Anahtar Denetimi kullanıyorsan: touchpad yerine yön düğmeleriyle imleci oynat</small></span><input type="checkbox" switch id="setNudge"></label>
+  <div class="st-page" data-page="about" data-title="Hakkında" hidden>
+    <div class="card-list settings">
+      <button class="set-row link" id="openTour"><span>Tanıtım turunu göster<small>Ekranların ne işe yaradığını kısaca anlatır</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <a class="set-row link" id="openSupport" href="https://github.com/sponsors/YusufUzun03" target="_blank" rel="noopener noreferrer"><span>Destek ol<small>CouchRemote ücretsiz ve açık kaynak. Beğendiysen geliştirmeye destek olabilirsin.</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></a>
+    </div>
+    <p class="hint-sm center" id="aboutLine"></p>
+    <p class="hint-sm center credit">Yapımcı: <b>WOOP WOOP</b></p>
   </div>
-  <div class="section-title">Gelişmiş</div>
-  <div class="card-list settings">
-    <label class="set-row"><span>Gecikme ayrıntıları</span><input type="checkbox" switch id="setHud"></label>
-    <label class="set-row"><span>Düşük gecikme (WebRTC)<small>Deneysel: hareketi UDP ile gönderir; zayıf Wi-Fi'da takılmayı azaltabilir. Kurulamazsa kendiliğinden eski yola döner.</small></span><input type="checkbox" switch id="setRtc"></label>
-  </div>
-  <div class="section-title">Destek</div>
-  <div class="card-list settings">
-    <a class="set-row link" id="openSupport" href="https://github.com/sponsors/YusufUzun03" target="_blank" rel="noopener noreferrer"><span>Destek ol<small>CouchRemote ücretsiz ve açık kaynak. Beğendiysen geliştirmeye destek olabilirsin.</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></a>
-  </div>
-  <p class="hint-sm center" id="aboutLine"></p>
-  <p class="hint-sm center credit">Yapımcı: <b>WOOP WOOP</b></p>
 </section>
 
 <div id="shotView" hidden role="dialog" aria-modal="true" aria-label="Bilgisayar ekranı">

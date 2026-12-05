@@ -18,8 +18,10 @@ function applyTheme(bed) {
   if (bed) mode = 'dark';
   const root = document.documentElement;
   root.dataset.mode = mode;
+  root.dataset.theme = mode; // styles.css accepts both selectors; keep them in step
   root.dataset.accent = settings.accent || 'blue';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f2f2f7' : '#000000');
+  $('themePrevNote').textContent = tl('Şu an: {t}', { t: tl(mode === 'light' ? 'Açık' : 'Koyu') });
   for (const b of document.querySelectorAll('#setTheme [data-v]')) b.classList.toggle('on', b.dataset.v === settings.theme);
   for (const b of document.querySelectorAll('#setAccent [data-v]')) {
     b.classList.toggle('on', b.dataset.v === (settings.accent || 'blue'));
@@ -33,7 +35,6 @@ export function applySettings() {
   applyTheme(bed);
   document.body.classList.toggle('lefty', settings.lefty);
   $('hud').classList.toggle('off', !settings.hud);
-  $('lat').hidden = !settings.hud; // H7: üst çubukta yer kaplamasın
   for (const b of document.querySelectorAll('#setScreen [data-v]')) b.classList.toggle('on', b.dataset.v === settings.screenMin);
   $('setFullscreen').checked = settings.autoFullscreen;
   $('setAutoRemote').checked = settings.autoRemote;
@@ -129,7 +130,7 @@ const tab = (v) => `#tabs button[data-view="${v}"]`;
 const TOUR = [
   { title: 'Hoş geldin!', text: 'Selam! Telefonun artık bilgisayarının kumandası. Gel, nerede ne var 30 saniyede göstereyim.' },
   { target: tab('pad'), before: () => showView('pad'), title: 'Touchpad', text: 'Parmağınla gez, imleç peşinden gelsin. Dokun: tıkla. İki parmakla kaydır: sayfa kayar. İki parmakla dokun: sağ tık.' },
-  { target: tab('kbd'), before: () => showView('kbd'), title: 'Klavye', text: 'Telefonla bilgisayara yaz. Ctrl, Alt, Win ve ok tuşları şeridi de burada, kısayollar parmağının ucunda.' },
+  { target: '#kbdBtn', before: () => showView('pad'), title: 'Klavye', text: 'Telefonla bilgisayara yaz. Ctrl, Alt, Win ve ok tuşları şeridi de burada, kısayollar parmağının ucunda.' },
   { target: tab('remote'), before: () => showView('remote'), title: 'Kumanda', text: "Film mi açıyorsun? Oynat, duraklat, sesi ayarla. Netflix ve YouTube gibi servislere tek dokunuşla geç. TV'ni de buradan yönetebilirsin." },
   { target: tab('apps'), before: () => showView('apps'), title: 'Uygulamalar', text: 'Bilgisayardaki uygulama ve oyunları aç, açık pencereler arasında geç. Kanepeden kalkmana gerek yok.' },
   { target: tab('share'), before: () => showView('share'), title: 'Aktar', text: 'Panoyu ve dosyaları telefon ile bilgisayar arasında gönder.' },
@@ -194,7 +195,20 @@ $('openSiri').onclick = () => {
 };
 $('siriCopyToken').onclick = () => (siriInfo ? copyText(`Bearer ${siriInfo.token}`, tl('Jeton başlığı kopyalandı')) : toast(tl('Bilgi yükleniyor…')));
 
-$('settingsBtn').onclick = () => openSheet('settingsSheet');
+// Sub-pages: push navigation inside the sheet (root list -> page, back button returns)
+function showPage(name) {
+  let title = 'Ayarlar';
+  for (const p of document.querySelectorAll('#settingsSheet .st-page')) {
+    p.hidden = p.dataset.page !== name;
+    if (!p.hidden && p.dataset.title) title = p.dataset.title;
+  }
+  $('setBack').hidden = name === 'root';
+  $('setTitle').textContent = tl(title);
+  $('settingsSheet').scrollTop = 0;
+}
+for (const b of document.querySelectorAll('#settingsSheet [data-go]')) b.onclick = () => { haptic(); showPage(b.dataset.go); };
+$('setBack').onclick = () => { haptic(); showPage('root'); };
+$('settingsBtn').onclick = () => { showPage('root'); openSheet('settingsSheet'); };
 
 export function onSiri(m) {
   siriInfo = m;

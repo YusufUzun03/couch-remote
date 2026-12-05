@@ -1,10 +1,10 @@
 // ============================================================ klavye
-// İki kullanım: "Tuşlar" = ekranda tam Türkçe Q klavye (+ küçük touchpad), "Metin çubuğu" = iPhone'un
+// Touchpad'in altında açılan çekmece (aç/kapa: nav.js showView('kbd')).
+// İki kullanım: "Tuşlar" = ekranda tam Türkçe Q klavye, "Yazı" = iPhone'un
 // kendi klavyesi (otomatik düzeltme, dikte, emoji). Üstteki PC tuş şeridi ikisinde de var.
 import { t as tl, lang } from '/i18n.js';
 import { $, haptic, settings, saveSettings, withRepeat, stopRepeat } from '/util.js';
 import { sendJson } from '/net.js';
-import { bindPad } from '/pad.js';
 
 export const typer = $('typer');
 export const kbEl = $('kb');
@@ -227,8 +227,6 @@ for (const b of document.querySelectorAll('#strip .sk')) {
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', up);
 }
-
-bindPad($('miniPad'));
 
 // ---- Tuşlar / Metin çubuğu seçimi (ayar olarak hatırlanır)
 export function applyKbdMode(focus) {
