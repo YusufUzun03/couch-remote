@@ -27,7 +27,7 @@ pub fn start(app: Arc<App>) {
             }
             let _ = menu.append(&quit);
 
-            let icon = Icon::from_rgba(crate::icons::rgba(32, true), 32, 32).expect("simge");
+            let icon = Icon::from_rgba(crate::icons::tray_rgba(), 32, 32).expect("simge");
             let _tray = match TrayIconBuilder::new()
                 .with_tooltip(format!("CouchRemote — {}", app.host))
                 .with_icon(icon)

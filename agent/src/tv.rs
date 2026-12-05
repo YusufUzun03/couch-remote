@@ -571,6 +571,7 @@ async fn open(ip: Ipv4Addr, port: u16, tls: bool, path: &str) -> anyhow::Result<
     let tcp = timeout(Duration::from_secs(3), TcpStream::connect(SocketAddr::from((ip, port)))).await??;
     let _ = tcp.set_nodelay(true);
     let io: Box<dyn Io> = if tls {
+    #[allow(deprecated)] // shortcut: no post-quantum kx yet, the TV and LAN peers do not offer it; move to the new provider API when needed
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let cfg = rustls::ClientConfig::builder_with_provider(provider.clone())
             .with_safe_default_protocol_versions()?

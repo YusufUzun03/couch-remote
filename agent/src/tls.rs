@@ -41,6 +41,7 @@ impl ResolvesServerCert for SniResolver {
 }
 
 pub fn server_config(resolver: Arc<SniResolver>) -> Arc<rustls::ServerConfig> {
+    #[allow(deprecated)] // shortcut: no post-quantum kx yet, the TV and LAN peers do not offer it; move to the new provider API when needed
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut cfg = rustls::ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()

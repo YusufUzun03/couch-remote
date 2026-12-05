@@ -205,6 +205,7 @@ async fn ident() -> Option<Arc<Ident>> {
 async fn tls(ip: Ipv4Addr, port: u16, id: &Ident) -> Option<(TlsStream<TcpStream>, Vec<u8>)> {
     let tcp = timeout(Duration::from_secs(3), TcpStream::connect((ip, port))).await.ok()?.ok()?;
     let _ = tcp.set_nodelay(true);
+    #[allow(deprecated)] // shortcut: no post-quantum kx yet, the TV and LAN peers do not offer it; move to the new provider API when needed
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let cfg = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
