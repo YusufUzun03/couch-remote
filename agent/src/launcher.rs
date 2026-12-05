@@ -5,6 +5,7 @@
 use crate::sync::LockExt;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -381,13 +382,39 @@ fn shortcut_games() -> Vec<Game> {
 
 pub struct Launcher {
     cache: Mutex<Option<(Instant, Vec<InstalledApp>)>>,
+    /// How often each Start menu app was launched from the phone (id -> count), persisted next to state.json
+    counts: Mutex<HashMap<String, u32>>,
 }
 
 const CACHE_FOR: Duration = Duration::from_secs(60);
 
+fn counts_path() -> PathBuf {
+    crate::state::data_dir().join("launch-counts.json")
+}
+
+/// Terminals, shells and system utilities: kept (and searchable) but sorted after everything else
+fn is_utility(name: &str) -> bool {
+    let n = name.to_lowercase();
+    [
+        "powershell", "terminal", "command prompt", "komut istemi", "cmd", "windows ", "wsl", "ubuntu", "git ", "bash", "registry",
+        "regedit", "task manager", "görev yöneticisi", "services", "event viewer", "disk ", "defrag", "odbc", "iscsi", "resource monitor",
+        "system information", "sistem bilgisi", "component services", "memory diagnostic", "narrator", "magnifier", "on-screen keyboard",
+        "remote desktop", "steps recorder", "character map", "xps", "quick assist", "math input",
+    ]
+    .iter()
+    .any(|w| n.contains(w))
+}
+
 impl Launcher {
     pub fn new() -> Launcher {
-        Launcher { cache: Mutex::new(None) }
+        let counts = std::fs::read_to_string(counts_path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        Launcher { cache: Mutex::new(None), counts: Mutex::new(counts) }
+    }
+
+    fn bump(&self, id: &str) {
+        let mut c = self.counts.lk();
+        *c.entry(id.to_string()).or_insert(0) += 1;
+        let _ = std::fs::write(counts_path(), serde_json::to_string(&*c).unwrap_or_default());
     }
 
     fn with_apps<T>(&self, f: impl FnOnce(&[InstalledApp]) -> T) -> T {
@@ -414,7 +441,12 @@ impl Launcher {
                 json!({ "id": e.id, "name": e.name, "color": e.color, "mark": e.mark, "search": search, "media": e.media })
             })
             .collect();
-        let installed = self.with_apps(|apps| apps.iter().map(|a| json!({ "id": a.id, "name": a.name })).collect::<Vec<_>>());
+        // Most launched first, then ordinary apps A-Z, utilities (terminals etc.) last
+        let counts = self.counts.lk().clone();
+        let mut ranked: Vec<(u32, bool, String, String)> =
+            self.with_apps(|apps| apps.iter().map(|a| (counts.get(&a.id).copied().unwrap_or(0), is_utility(&a.name), a.id.clone(), a.name.clone())).collect());
+        ranked.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)).then_with(|| a.3.to_lowercase().cmp(&b.3.to_lowercase())));
+        let installed: Vec<Value> = ranked.into_iter().map(|(_, _, id, name)| json!({ "id": id, "name": name })).collect();
         let games: Vec<Value> = games().iter().map(|g| json!({ "id": g.id, "name": g.name, "store": g.store, "icon": g.icon.is_some() })).collect();
         json!({ "type": "apps", "catalog": catalog, "installed": installed, "games": games, "browser": if chrome_path().is_some() { "Chrome'da" } else { "varsayılan tarayıcıda" }, "chrome": chrome_path().is_some() })
     }
@@ -452,6 +484,9 @@ impl Launcher {
         let (name, path) = found?;
         let ok = shell_open(&path);
         log!("Başlatıldı: {name} ({})", if ok { "ok" } else { "başarısız" });
+        if ok {
+            self.bump(id);
+        }
         ok.then_some((name, false))
     }
 
@@ -489,6 +524,14 @@ impl Launcher {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn utilities_are_detected() {
+        assert!(is_utility("Windows PowerShell"));
+        assert!(is_utility("Command Prompt"));
+        assert!(!is_utility("Spotify"));
+        assert!(!is_utility("Notepad"));
+    }
 
     #[test]
     fn arama_sorgusu_kodlanir() {
