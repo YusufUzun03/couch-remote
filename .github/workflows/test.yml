@@ -2,7 +2,7 @@ name: Testler
 
 on:
   push:
-    branches: [main]
+    branches: [main, unix-port]
   pull_request:
 
 jobs:
@@ -20,6 +20,23 @@ jobs:
           cargo install cargo-audit --locked
           cd agent
           cargo audit
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux derleme bağımlılıkları
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxdo-dev libxkbcommon-dev libx11-dev libxtst-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: agent
+      - name: Derleme ve birim testleri
+        run: cargo test --manifest-path agent/Cargo.toml
 
   arayuz:
     runs-on: windows-latest
