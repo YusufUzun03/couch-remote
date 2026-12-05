@@ -69,17 +69,74 @@ export function onGameArt(m) {
   saveArt();
   for (const card of document.querySelectorAll(`[data-art-id="${CSS.escape(m.id)}"] .cover-art`)) fillCover(card, m.id);
 }
+// ---- PC simgeleri (Explorer'daki gibi): uygulama, pencere ve Steam dışı oyunlar için küçük PNG, telefonda saklanır
+const iconCache = new Map();
+try {
+  for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('icons') || '{}'))) iconCache.set(k, v);
+} catch {
+  // depolama kapalı
+}
+const iconAsked = new Set();
+const iconQueue = [];
+let iconTimer = 0;
+let iconSaveTimer = 0;
+function requestIcon(id) {
+  if (!id || iconCache.has(id) || iconAsked.has(id)) return;
+  iconAsked.add(id);
+  iconQueue.push(id);
+  if (!iconTimer) {
+    iconTimer = setInterval(() => {
+      const next = iconQueue.shift();
+      if (!next) {
+        clearInterval(iconTimer);
+        iconTimer = 0;
+        return;
+      }
+      sendJson({ type: 'icon', id: next });
+    }, 60);
+  }
+}
+export function onIcon(m) {
+  if (typeof m.id !== 'string') return;
+  iconCache.set(m.id, typeof m.icon === 'string' && m.icon.startsWith('data:image/png') ? m.icon : 0); // 0 = simge yok (bir daha sorma)
+  clearTimeout(iconSaveTimer);
+  iconSaveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem('icons', JSON.stringify(Object.fromEntries(iconCache)));
+    } catch {
+      // dolu / kapalı
+    }
+  }, 1000);
+  for (const el of document.querySelectorAll(`[data-icon-id="${CSS.escape(m.id)}"]`)) {
+    if (el.classList.contains('cover-art')) fillCover(el, m.id);
+    else fillIcon(el);
+  }
+}
+function fillIcon(el) {
+  const src = iconCache.get(el.dataset.iconId);
+  el.querySelector('img')?.remove();
+  el.classList.toggle('has-icon', !!src);
+  if (src) el.append(Object.assign(document.createElement('img'), { alt: '', src }));
+}
+/** Kare simge: PC simgesi gelene kadar (veya hiç gelmezse) baş harf */
+function appIcon(id, name, cls) {
+  const el = document.createElement('span');
+  el.className = 'app-icon ' + cls;
+  if (id) el.dataset.iconId = id;
+  el.append(Object.assign(document.createElement('b'), { textContent: upper(String(name).trim().charAt(0)) }));
+  fillIcon(el);
+  requestIcon(id);
+  return el;
+}
+
 const nameHue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 function fillCover(el, id) {
   const art = artCache.get(id);
+  const icon = !art && iconCache.get(id);
   el.querySelector('img')?.remove();
-  if (art) {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.src = art;
-    el.append(img);
-    el.classList.add('has-art');
-  }
+  el.classList.toggle('has-art', !!art);
+  el.classList.toggle('has-icon', !!icon);
+  if (art || icon) el.append(Object.assign(document.createElement('img'), { alt: '', src: art || icon }));
 }
 // Servis simgesi: marka işareti varsa o (beyaz, düz renkli kare üstünde), yoksa kısa monogram
 function brandMark(icon, a) {
@@ -99,6 +156,10 @@ function coverArt(g) {
   const ini = document.createElement('b');
   ini.textContent = upper(g.name.trim().charAt(0));
   el.append(ini);
+  if (g.icon && g.store !== 'steam') { // kapak resmi olmayan oyun: PC'deki simgesi
+    el.dataset.iconId = g.id;
+    requestIcon(g.id);
+  }
   fillCover(el, g.id);
   return el;
 }
@@ -149,9 +210,7 @@ function renderRecent() {
         icon = coverArt(it.game);
         icon.classList.add('mini');
       } else {
-        icon = document.createElement('div');
-        icon.className = 'initial';
-        icon.textContent = upper(it.name.trim().charAt(0));
+        icon = appIcon(it.id, it.name, 'recent');
       }
       b.append(icon, Object.assign(document.createElement('span'), { textContent: it.name }));
       pressFeedback(b);
@@ -228,35 +287,27 @@ function renderApps() {
   const items = appsData.installed.filter((a) => !filter || trLower(a.name).includes(filter));
   const list = $('appList');
   if (!items.length) {
-    const li = document.createElement('li');
-    li.className = 'muted-row';
-    li.textContent = filter ? tl('Eşleşen uygulama yok. "Ara"ya basarsan seçili serviste aranır.') : tl('Başlat menüsünde uygulama bulunamadı.');
-    list.replaceChildren(li);
+    const p = document.createElement('p');
+    p.className = 'muted-row';
+    p.textContent = filter ? tl('Eşleşen uygulama yok. "Ara"ya basarsan seçili serviste aranır.') : tl('Başlat menüsünde uygulama bulunamadı.');
+    list.replaceChildren(p);
     return;
   }
-  const COLLAPSED = 6;
-  const collapsed = !filter && !showAllApps && items.length > COLLAPSED + 2;
-  const shown = collapsed ? items.slice(0, COLLAPSED) : items;
-  list.replaceChildren(
-    ...shown.map((a) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      const initial = document.createElement('span');
-      initial.className = 'initial';
-      initial.textContent = upper(a.name.trim().charAt(0));
-      const name = document.createElement('span');
-      name.className = 'name';
-      name.textContent = a.name;
-      b.append(initial, name);
-      b.insertAdjacentHTML('beforeend', '<svg class="ic"><use href="#i-chevron"/></svg>');
-      pressFeedback(b);
-      b.onclick = () => launchApp(a.id, b);
-      li.append(b);
-      return li;
-    }),
-  );
-  if (collapsed || (showAllApps && !filter && items.length > COLLAPSED + 2)) {
-    const li = document.createElement('li');
+  const COLLAPSED = 8; // two rows of four
+  const canFold = !filter && items.length > COLLAPSED + 2;
+  const collapsed = canFold && !showAllApps;
+  const tile = (a) => {
+    const b = document.createElement('button');
+    b.className = 'app-tile';
+    b.append(appIcon(a.id, a.name, 'tile'), Object.assign(document.createElement('span'), { className: 'app-name', textContent: a.name }));
+    pressFeedback(b);
+    b.onclick = () => launchApp(a.id, b);
+    return b;
+  };
+  const grid = Object.assign(document.createElement('div'), { className: 'app-grid' });
+  grid.append(...(collapsed ? items.slice(0, COLLAPSED) : items).map(tile));
+  const nodes = [grid];
+  if (canFold) {
     const b = document.createElement('button');
     b.className = 'more-row';
     b.textContent = collapsed ? tl('Tümünü göster ({n})', { n: items.length }) : tl('Daha az göster');
@@ -264,9 +315,9 @@ function renderApps() {
       showAllApps = !showAllApps;
       renderApps();
     };
-    li.append(b);
-    list.append(li);
+    nodes.push(b);
   }
+  list.replaceChildren(...nodes);
 }
 
 function launchApp(id, el) {
@@ -355,9 +406,7 @@ function renderWindows() {
       li.className = 'win-row' + (w.active ? ' active' : '') + (w.minimized ? ' min' : '');
       const main = document.createElement('button');
       main.className = 'win-main';
-      const initial = document.createElement('span');
-      initial.className = 'initial';
-      initial.textContent = upper(String(w.app).trim().charAt(0));
+      const initial = appIcon(w.key ? 'exe:' + w.key : '', w.app, 'win');
       const text = document.createElement('span');
       text.className = 'win-text';
       text.append(Object.assign(document.createElement('b'), { textContent: w.app }), Object.assign(document.createElement('small'), { textContent: w.title }));
@@ -398,6 +447,7 @@ onMsg('apps', onApps);
 onMsg('launched', onLaunched);
 onMsg('launch-error', (m) => toast(m.message || tl('Açılamadı')));
 onMsg('game-art', onGameArt);
+onMsg('icon', onIcon);
 onMsg('windows', onWindows);
 onMsg('ok', () => { if (!views.apps.hidden) requestApps(true); });
 onViewChange((name) => {

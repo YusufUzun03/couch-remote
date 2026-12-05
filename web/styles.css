@@ -166,12 +166,24 @@ body.bed .tile-icon{filter:brightness(.5) sepia(.6)}
 .tile span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.busy .tile-icon{opacity:.55}
 #appList{margin-bottom:8px}
-#appList li{padding:0}
-#appList li+li::before{left:56px}
-#appList button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left;color:var(--label)}
-#appList .initial{width:30px;height:30px;border-radius:8px;background:var(--gray-2);color:var(--label-2);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
-#appList .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
-#appList .ic{width:16px;height:16px;color:var(--label-3)}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px}
+#appList>.more-row{margin-top:8px}
+.app-tile{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;color:var(--label);transition:var(--press)}
+.app-tile.down{transform:scale(.95)}
+.app-tile.busy .app-icon{opacity:.55}
+.app-name{font:var(--t-caption);color:var(--label-2);text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.app-icon{position:relative;overflow:hidden;display:grid;place-items:center;background:var(--gray-2);color:var(--label-2);font-weight:600;flex:none}
+.app-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:fadeIn .4s var(--ease) both}
+.app-icon.has-icon{background:none}
+.app-icon.has-icon b{display:none}
+.app-icon.tile{width:56px;height:56px;border-radius:14px;font-size:22px}
+.app-icon.tile img,.app-icon.win img{padding:4px}
+.app-icon.win{width:40px;height:40px;border-radius:10px;font-size:17px}
+.app-icon.recent{width:34px;height:34px;border-radius:10px;font-size:15px}
+.win-row.min .app-icon{opacity:.55}
+.win-row.active .app-icon{box-shadow:0 0 0 2px var(--accent)}
+.cover-art.has-icon img{object-fit:contain;padding:16px}
+.cover-art.has-icon b{display:none}
 .muted-row{color:var(--label-3);font-size:15px;padding:14px 16px!important}
 #timerPill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:var(--gray);color:var(--orange);font:600 12px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;flex:none}
 #timerPill .ic{width:14px;height:14px}
@@ -481,7 +493,6 @@ body.bed #pad.pointing .air-ring{box-shadow:0 0 0 10px rgba(255,90,46,.1)}
 .recent-chip span{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent-chip.down{transform:scale(.96)}
 .tile-icon.mini{width:34px;height:34px;font-size:15px;flex:none}
-.recent-chip .initial{width:34px;height:34px;border-radius:10px;background:var(--gray-2);color:var(--label-2);display:grid;place-items:center;font-weight:600;flex:none}
 .cover-art.mini{width:26px;height:34px;border-radius:6px;margin-left:4px;flex:none}
 .cover-art.mini b{font-size:14px}
 .cover-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 10px;scroll-snap-type:x proximity;scroll-padding-left:16px}
@@ -493,8 +504,6 @@ body.bed #pad.pointing .air-ring{box-shadow:0 0 0 10px rgba(255,90,46,.1)}
 .cover-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fadeIn .5s var(--ease) both}
 .cover-art.has-art b{display:none}
 .cover-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#appList button{transition:background-color .15s var(--ease),transform .4s var(--spring)}
-#appList button.down{background:var(--gray-2)}
 .list{background-color:var(--surface)}
 .skel .tile-icon,.skel span,.skel-row i,.skel-row b{border-radius:12px}
 .skel span{width:44px;height:9px;border-radius:5px;display:block}
@@ -922,8 +931,6 @@ input:not([type=range],[type=checkbox],[type=file]),textarea{-webkit-user-select
 #lat[data-q=bad]{color:var(--red)}
 .hist-head .link-btn{font:var(--t-caption);color:var(--accent)}
 #winBox{margin-top:var(--space-4)}
-.win-main .initial{width:34px;height:34px;border-radius:10px;background:var(--gray-2);color:var(--label-2);display:grid;place-items:center;font-weight:600;flex:none}
-.win-row.active .initial{background:var(--accent-fill);color:var(--on-accent)}
 .win-row{padding:0 var(--space-2) 0 0}
 .list li.win-row{align-items:center;padding:0 var(--space-2) 0 0;gap:var(--space-1)}
 .win-main{padding:var(--space-3) var(--space-4)}

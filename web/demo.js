@@ -46,9 +46,24 @@ const CATALOG = [
   { id: 'disneyplus', name: 'Disney+', color: '#113CCF', mark: 'D+', search: false, media: true },
   { id: 'twitch', name: 'Twitch', color: '#9146FF', mark: 'T', search: true, media: true },
 ];
-const INSTALLED = ['Calculator', 'Discord', 'File Explorer', 'Google Chrome', 'Notepad', 'Photos', 'Spotify', 'Steam', 'VLC media player'].map((name, i) => ({ id: `demo-app-${i}`, name }));
+const INSTALLED = ['Calculator', 'Discord', 'File Explorer', 'Google Chrome', 'Notepad', 'Photos', 'Spotify', 'Steam', 'VLC media player', 'Visual Studio Code', 'Word', 'Zoom'].map((name, i) => ({ id: `demo-app-${i}`, name }));
 let gameOn = false;
-const GAMES = [['Sky Drift', 'steam'], ['Pixel Farm', 'steam'], ['Night Racer', 'epic']].map(([name, store], i) => ({ id: `demo-game-${i}`, name, store }));
+const GAMES = [['Sky Drift', 'steam'], ['Pixel Farm', 'steam'], ['Night Racer', 'epic'], ['VALORANT', 'shortcut'], ['Teamfight Tactics', 'shortcut']].map(([name, store], i) => ({ id: `demo-game-${i}`, name, store, icon: store !== 'steam' }));
+// Stand-in for a Windows shell icon: a flat coloured square with the first letter, as a PNG data URL
+function mockIcon(label) {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  const g = c.getContext('2d');
+  g.fillStyle = `hsl(${[...label].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 11)} 45% 42%)`;
+  g.beginPath();
+  g.roundRect(6, 6, 52, 52, 12);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.font = '600 30px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(label.charAt(0).toUpperCase(), 32, 34);
+  return c.toDataURL('image/png');
+}
 const LG_APPS = [['Netflix', 'netflix'], ['YouTube', 'youtube.leanback.v4'], ['Prime Video', 'amazon'], ['Disney+', 'com.disney.disneyplus-prod'], ['Spotify', 'spotify-beehive'], ['Tarayıcı', 'com.webos.app.browser']];
 
 export function startDemo() {
@@ -68,9 +83,10 @@ export function startDemo() {
     { id: 'discord', name: 'Discord', level: 1, muted: true, active: false },
   ];
   let windows = [
-    { id: 1, app: 'Spotify', title: 'Ocean Drive · Demo Artist', active: true, minimized: false },
-    { id: 2, app: 'Google Chrome', title: 'New Tab', active: false, minimized: false },
-    { id: 3, app: 'File Explorer', title: 'Downloads', active: false, minimized: true },
+    { id: 1, app: 'Spotify', key: 'spotify', title: 'Ocean Drive · Demo Artist', active: true, minimized: false },
+    { id: 2, app: 'Google Chrome', key: 'chrome', title: 'New Tab', active: false, minimized: false },
+    { id: 3, app: 'File Explorer', key: 'explorer', title: 'Downloads', active: false, minimized: true },
+    { id: 4, app: 'VALORANT', key: 'valorant-win64-shipping', title: 'VALORANT', active: false, minimized: false },
   ];
   const tv = {
     id: 'demo-tv', brand: 'lg', name: 'LG TV', ip: '192.168.1.30', state: 'on', canWake: true,
@@ -131,6 +147,11 @@ export function startDemo() {
       case 'windows':
         sendWindows();
         break;
+      case 'icon': {
+        const name = m.id.startsWith('exe:') ? m.id.slice(4) : [...INSTALLED, ...GAMES].find((a) => a.id === m.id)?.name ?? '';
+        later({ type: 'icon', id: m.id, icon: name ? mockIcon(name) : null });
+        break;
+      }
       case 'window':
         if (m.action === 'close') windows = windows.filter((w) => w.id !== m.id);
         for (const w of windows) {
