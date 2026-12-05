@@ -8,13 +8,12 @@
 <style>
   :root {
     --bg:#f2f2f7; --card:#fff; --card-2:#f7f7fa; --fill:rgba(120,120,128,.12); --line:rgba(60,60,67,.14); --fg:#000; --muted:rgba(60,60,67,.62);
-    --accent:#007aff; --ok:#34c759; --warn:#ff9500; --bad:#ff3b30; --shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.06);
-    --glow:rgba(10,132,255,.14); --hl:inset 0 1px 0 rgba(255,255,255,.8);
+    --accent:#007aff; --ok:#34c759; --warn:#ff9500; --bad:#ff3b30; --shadow:none; --hl:none;
     --spring:cubic-bezier(.34,1.45,.64,1); --out:cubic-bezier(.22,1,.36,1);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --card-2:#232326; --fill:rgba(120,120,128,.24); --line:rgba(84,84,88,.55); --fg:#fff; --muted:rgba(235,235,245,.6);
-      --accent:#0a84ff; --ok:#30d158; --warn:#ff9f0a; --bad:#ff453a; --shadow:0 12px 30px rgba(0,0,0,.45); --glow:rgba(10,132,255,.22); --hl:inset 0 1px 0 rgba(255,255,255,.07); }
+      --accent:#0a84ff; --ok:#30d158; --warn:#ff9f0a; --bad:#ff453a; --shadow:none; --hl:none; }
   }
   @supports (transition-timing-function: linear(0, 1)) {
     :root { --spring: linear(0, .126, .3764, .6265, .821, .9475, 1.0156, 1.0425, 1.045, 1.0362, 1.0242, 1.0135, 1.0057, 1.001, .9986, .9979, .998, .9985, .9991, .9995, .9998, 1); }
@@ -29,15 +28,15 @@
   header img { width:46px; height:46px; border-radius:12px; }
   h1 { font-size:26px; font-weight:700; letter-spacing:-.02em; margin:0; line-height:1.15; }
   #sub { color:var(--muted); font-size:13.5px; }
-  .lang-sw { display:flex; background:var(--card); border-radius:999px; padding:3px; box-shadow:var(--shadow), var(--hl); }
+  .lang-sw { display:flex; background:var(--card); border-radius:999px; padding:3px; }
   .lang-sw button { background:transparent; color:var(--muted); padding:5px 10px; font-size:12.5px; border-radius:999px; }
   .lang-sw button.on { background:var(--accent); color:#fff; }
   .head-pill { margin-left:auto; display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; background:var(--card); box-shadow:var(--shadow), var(--hl); font-size:13.5px; font-weight:600; white-space:nowrap; }
   .head-pill i { width:9px; height:9px; border-radius:50%; background:var(--warn); }
-  .head-pill.on i { background:var(--ok); animation:ring 2.6s ease-out infinite; }
+  .head-pill.on i { background:var(--ok); }
   @keyframes ring { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 70%, 100% { box-shadow:0 0 0 8px transparent; } }
 
-  section, details.card { background:var(--card); border-radius:22px; padding:22px; min-width:0; box-shadow:var(--shadow), var(--hl); }
+  section, details.card { background:var(--card); border-radius:16px; padding:20px; min-width:0; box-shadow:var(--shadow), var(--hl); }
   h2 { font-size:12.5px; font-weight:600; margin:0 0 12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   .muted { color:var(--muted); font-size:13px; }
   code, .mono { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-size:12.5px; word-break:break-all; }
@@ -61,11 +60,11 @@
   .dev .ico svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
   /* ---------------------------------------------------------------- telefonu bağla */
-  #hero { margin-bottom:0; padding:30px; position:relative; overflow:hidden; }
+  #hero { margin-bottom:0; padding:28px; position:relative; overflow:hidden; }
   #heroConnect { display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center; animation:rise .6s var(--out) both; }
   @media (max-width: 680px) { #heroConnect { grid-template-columns:1fr; justify-items:center; } .steps-col { width:100%; } }
   @keyframes rise { from { opacity:0; transform:translateY(12px); } }
-  .qr { background:#fff; border-radius:22px; padding:14px; width:268px; max-width:100%; box-shadow:0 0 0 .5px var(--line); animation:pop .7s var(--spring) both; }
+  .qr { background:#fff; border-radius:16px; padding:14px; width:268px; max-width:100%; box-shadow:0 0 0 .5px var(--line); }
   .qr svg { display:block; width:100%; height:auto; }
   .empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:26px 8px; text-align:center; }
   .empty svg { width:42px; height:42px; fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.7; }
@@ -84,10 +83,9 @@
   .mark { width:32px; height:32px; border-radius:50%; flex:none; display:grid; place-items:center; background:var(--fill); color:var(--muted); font-weight:700; font-size:14px; position:relative; transition:background-color .4s, color .4s, transform .5s var(--spring); }
   .tracker li .num { display:block; }
   .tracker li .tick { display:none; width:16px; height:16px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-  .tracker li.active .mark { background:var(--accent); color:#fff; box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .tracker li.active .mark::after { content:""; position:absolute; inset:-5px; border-radius:50%; border:2px solid var(--accent); opacity:0; animation:wave 1.8s var(--out) infinite; }
+  .tracker li.active .mark { background:var(--accent); color:#fff; }
   @keyframes wave { from { transform:scale(.9); opacity:.7; } to { transform:scale(1.5); opacity:0; } }
-  .tracker li.done .mark { background:var(--ok); color:#fff; transform:scale(1); animation:tick .55s var(--spring); }
+  .tracker li.done .mark { background:var(--ok); color:#fff; transform:scale(1);  }
   .tracker li.done .num { display:none; }
   .tracker li.done .tick { display:block; }
   @keyframes tick { from { transform:scale(.6); } }
@@ -111,9 +109,8 @@
 
   /* telefon bağlandı kutlaması */
   #heroDone { display:none; text-align:center; padding:20px 0 6px; animation:rise .6s var(--out) both; }
-  .big-check { width:84px; height:84px; margin:0 auto 18px; border-radius:50%; display:grid; place-items:center; background:var(--ok); animation:pop .8s var(--spring) both; position:relative; }
-  .big-check::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--ok); opacity:0; animation:wave 1.6s var(--out) 2; }
-  .big-check svg { width:40px; height:40px; fill:none; stroke:#fff; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:44; stroke-dashoffset:44; animation:draw .6s .3s var(--out) forwards; }
+  .big-check { width:64px; height:64px; margin:0 auto 16px; border-radius:50%; display:grid; place-items:center; background:var(--ok); }
+  .big-check svg { width:32px; height:32px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
   @keyframes draw { to { stroke-dashoffset:0; } }
   #heroDone h3 { font-size:26px; margin:0 0 6px; letter-spacing:-.02em; }
   #heroDone p { color:var(--muted); margin:0 auto 18px; max-width:420px; }
@@ -125,7 +122,7 @@
   #heroPaired .txt { flex:1; min-width:200px; }
   #heroPaired b { font-size:17px; }
 
-  #banner { display:none; background:color-mix(in srgb, var(--warn) 14%, var(--card)); border-radius:16px; padding:14px 16px; margin-bottom:16px; box-shadow:var(--hl); animation:rise .5s var(--out) both; }
+  #banner { display:none; background:color-mix(in srgb, var(--warn) 14%, var(--card)); border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:var(--hl); animation:rise .5s var(--out) both; }
   #banner button { margin-left:10px; }
   #banner .bi + .bi { margin-top:10px; padding-top:10px; border-top:.5px solid var(--line); }
   .bk-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
