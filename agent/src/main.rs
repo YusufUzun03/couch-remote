@@ -30,6 +30,7 @@ mod context;
 #[cfg_attr(windows, path = "game.rs")]
 #[cfg_attr(not(windows), path = "unix/game.rs")]
 mod game;
+mod gamecfg;
 mod events;
 mod assets;
 mod certs;

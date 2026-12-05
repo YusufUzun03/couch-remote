@@ -475,6 +475,18 @@ fn command(app: &Arc<App>, device_id: &str, text: &str) -> Option<String> {
             }.to_string());
         }
         // ---- oyun maç kabulü: pencere görüntüsü (kalibrasyon) ve kayıtlı noktaya tıklama
+        // ---- anahtar: varsayılan kapalı; `on` gelirse ayarlanır, her durumda güncel durumu döner
+        "game-config" => {
+            if let Some(on) = m["on"].as_bool() {
+                crate::gamecfg::set(on);
+                log!("Oyun maç kabulü {}", if on { "açıldı" } else { "kapatıldı" });
+            }
+            return Some(json!({ "type": "game-config", "on": crate::gamecfg::enabled(), "elevated": crate::game::elevated() }).to_string());
+        }
+        "game-shot" | "game-accept" if !crate::gamecfg::enabled() => {
+            let t = m["type"].as_str().unwrap_or("game-shot");
+            return Some(json!({ "type": t, "game": m["game"].as_str().unwrap_or(""), "ok": false, "error": "Maç kabulü kapalı" }).to_string());
+        }
         "game-shot" => {
             use base64::{engine::general_purpose::STANDARD as B64, Engine};
             let game = m["game"].as_str().unwrap_or("");

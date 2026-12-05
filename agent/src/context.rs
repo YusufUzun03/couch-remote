@@ -74,11 +74,14 @@ pub fn start(events: Arc<Events>) {
     std::thread::Builder::new()
         .name("ondeki-uygulama".into())
         .spawn(move || {
-            let mut last = ("", false, Vec::new());
+            let mut last = ("", false, Vec::new(), false);
             let mut tick = 0u32;
             let mut games: Vec<&'static str> = Vec::new();
             loop {
-                if tick.is_multiple_of(3) {
+                let game_on = crate::gamecfg::enabled();
+                if !game_on {
+                    games.clear(); // kapalıyken oyun pencerelerine hiç bakılmaz
+                } else if tick.is_multiple_of(3) {
                     games = crate::game::running();
                 }
                 tick = tick.wrapping_add(1);
@@ -89,9 +92,9 @@ pub fn start(events: Arc<Events>) {
                 }
                 // Tam ekran durumu telefondaki "Tam ekran" düğmesinin etiketini belirler
                 let fullscreen = p != "none" && foreground_fullscreen();
-                if (p, fullscreen, games.clone()) != last {
-                    last = (p, fullscreen, games.clone());
-                    events.publish("context", json!({ "profile": p, "fullscreen": fullscreen, "games": games }));
+                if (p, fullscreen, games.clone(), game_on) != last {
+                    last = (p, fullscreen, games.clone(), game_on);
+                    events.publish("context", json!({ "profile": p, "fullscreen": fullscreen, "games": games, "gameOn": game_on }));
                 }
                 std::thread::sleep(Duration::from_millis(700));
             }

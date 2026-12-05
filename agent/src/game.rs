@@ -89,6 +89,11 @@ pub fn shot(game: &str) -> Option<Shot> {
     capture_rect(x, y, w, hh)
 }
 
+/// Bu ajan yönetici olarak mı çalışıyor (Riot oyunlarına girdi göndermek için gerekir)
+pub fn elevated() -> bool {
+    token_elevated(unsafe { GetCurrentProcess() })
+}
+
 /// Pencere dikdörtgeni ve orandan ekran noktası
 pub fn point(rect: (i32, i32, i32, i32), fx: f64, fy: f64) -> (i32, i32) {
     let (x, y, w, h) = rect;

@@ -5,6 +5,10 @@ pub fn running() -> Vec<&'static str> {
     Vec::new()
 }
 
+pub fn elevated() -> bool {
+    false
+}
+
 pub fn shot(_game: &str) -> Option<Shot> {
     None
 }
