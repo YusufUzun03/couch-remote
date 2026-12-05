@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CouchRemote v2 tasarım prototipi</title>
+<style>
+:root{
+  --bg:#000; --s1:#111113; --s2:#1c1c1e; --s3:#2c2c2e; --s4:#3a3a3c;
+  --line:rgba(255,255,255,.08); --tx:#fff; --tx2:rgba(235,235,245,.62); --tx3:rgba(235,235,245,.34);
+  --acc:#0a84ff; --acc-soft:color-mix(in srgb,var(--acc) 16%,transparent); --ok:#30d158; --bad:#ff453a; --warn:#ff9f0a;
+  --glass:rgba(18,18,20,.9); --sheet:rgba(28,28,30,.97); --pad:#0b0b0d; --dot:rgba(255,255,255,.075);
+  --fill:#fff; --on-fill:#000; --shadow:0 12px 40px rgba(0,0,0,.6);
+  --r:20px; --r-s:14px; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.32,1.28,.4,1);
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  font:400 17px/1.3 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#f2f2f7; --s1:#fff; --s2:#e8e8ed; --s3:#dcdce2; --s4:#cdcdd4;
+  --line:rgba(0,0,0,.08); --tx:#000; --tx2:rgba(60,60,67,.66); --tx3:rgba(60,60,67,.34);
+  --acc:#007aff; --acc-soft:color-mix(in srgb,var(--acc) 12%,transparent);
+  --glass:rgba(249,249,251,.92); --sheet:rgba(255,255,255,.98); --pad:#fff; --dot:rgba(0,0,0,.09);
+  --fill:#000; --on-fill:#fff; --shadow:0 12px 40px rgba(0,0,0,.18); color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+/* gerçek uygulama davranışı: sayfa kaymaz, sınırlar sabit, seçim yok */
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--tx);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;transition:transform .09s,background .15s,opacity .15s}
+button:active{transform:scale(.96)}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.s{width:20px;height:20px}.i.l{width:30px;height:30px}.i.xs{width:16px;height:16px}
+.ap{width:40px;height:40px;flex:none;border-radius:9px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+@media(min-width:520px){#app{border-left:.5px solid var(--line);border-right:.5px solid var(--line)}}
+/* üst çubuk */
+#top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(var(--top) + 8px) 16px 8px}
+.chip{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 14px;border-radius:22px;background:var(--s2);flex:1;min-width:0;text-align:left}
+.chip .nm{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.chip b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{font-size:12px;color:var(--tx2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+.off .dot{background:var(--bad);box-shadow:0 0 0 3px rgba(255,69,58,.18)}
+.chip .cv{margin-left:auto;color:var(--tx3)}
+.rb{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center;flex:none}
+.rb:active{background:var(--s3)}
+/* ekranlar */
+#views{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex;animation:in .24s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 16px 20px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.h1{font:700 32px/1.05 -apple-system,"SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;padding:4px 20px 12px}
+.cap{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);margin:20px 6px 8px}
+/* alt sekmeler */
+#tabs{flex:none;display:flex;padding:6px 8px calc(var(--bot) + 4px);background:var(--glass);border-top:.5px solid var(--line)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;color:var(--tx3);font-size:10.5px;font-weight:600;letter-spacing:.01em;border-radius:12px}
+#tabs button.on{color:var(--acc)}
+.kbd-on #tabs{display:none}
+/* touchpad: yüzeyin kendi dokusu */
+.padwrap{flex:1;display:flex;flex-direction:column;margin:4px 16px 0;min-height:0}
+.pad{flex:1;border-radius:28px 28px 0 0;background:var(--pad);border:.5px solid var(--line);border-bottom:0;position:relative;overflow:hidden;
+  background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.4px);background-size:24px 24px;background-position:center}
+.pad .mid{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.pad .mid span{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--tx3);font-size:13px;font-weight:500;animation:fade .8s 4.5s forwards}
+.pad .mid .i{width:44px;height:44px;stroke-width:1.3}
+@keyframes fade{to{opacity:0}}
+.hints{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;justify-content:center;animation:fade .8s 4.5s forwards}
+.hints span{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:14px;background:var(--s2);font-size:12px;color:var(--tx2);font-weight:500}
+.rip{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:1.5px solid var(--acc);background:var(--acc-soft);pointer-events:none;animation:rip .55s var(--ease) forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.15);opacity:0}}
+.clickbar{display:flex;height:64px;border-radius:0 0 28px 28px;background:var(--s2);overflow:hidden;flex:none}
+.clickbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--tx2);border-radius:0}
+.clickbar button+button{border-left:.5px solid var(--line)}
+.clickbar button:active{background:var(--s3);color:var(--tx);transform:none}
+.dock{flex:none;display:flex;gap:8px;padding:12px 16px}
+.dock button{flex:1;height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.dock button.acc{background:var(--acc-soft);color:var(--acc)}
+.kbd-on .dock .kb{background:var(--acc);color:#fff}
+/* segment */
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--s2);margin:0 16px 12px;flex:none}
+.seg button{flex:1;height:34px;border-radius:9px;font-size:14px;font-weight:600;color:var(--tx2);text-align:center}
+.seg button.on{background:var(--s4);color:var(--tx)}
+[data-theme=light] .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* kartlar */
+.card{background:var(--s1);border-radius:var(--r);border:.5px solid var(--line);padding:16px;margin-bottom:12px}
+.np{display:flex;gap:14px;align-items:center}
+.art{width:60px;height:60px;border-radius:12px;background:var(--s3);display:grid;place-items:center;color:var(--tx3);flex:none}
+.np b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np small{color:var(--tx2);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:2px}
+.np small i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.scrub{margin-top:14px}
+.bar{height:5px;border-radius:3px;background:var(--s3);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fill)}
+.bar u{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--fill)}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-top:8px}
+.trans{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:0 8px}
+.trans button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
+.trans button:active{background:var(--s3)}
+.trans .play{width:60px;height:60px;border-radius:30px;background:var(--fill);color:var(--on-fill)}
+/* clickpad */
+.cp{width:224px;height:224px;margin:4px auto 14px;border-radius:50%;background:var(--s2);position:relative;border:.5px solid var(--line);flex:none}
+.cp button{position:absolute;display:grid;place-items:center;color:var(--tx2);border-radius:50%}
+.cp button:active{background:var(--s3);color:var(--tx)}
+.cp .u{top:5px;left:72px;width:80px;height:54px}.cp .d{bottom:5px;left:72px;width:80px;height:54px}
+.cp .l{left:5px;top:72px;width:54px;height:80px}.cp .r{right:5px;top:72px;width:54px;height:80px}
+.cp .ok{left:62px;top:62px;width:100px;height:100px;background:var(--s3);color:var(--tx);font-size:15px;font-weight:700;text-align:center}
+.cp .ok:active{background:var(--s4)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.trio button{height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.trio button:active{background:var(--s3)}
+/* sabit ses şeridi */
+.vbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 12px;border-top:.5px solid var(--line);background:var(--glass)}
+.slider{flex:1;height:44px;border-radius:14px;background:var(--s3);position:relative;overflow:hidden}
+.slider i{position:absolute;inset:0 auto 0 0;background:var(--fill);border-radius:14px 0 0 14px}
+.vbar output{width:34px;text-align:right;font-weight:700;font-size:16px}
+/* listeler */
+.search{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 12px;padding:0 12px;border-radius:12px;background:var(--s2);color:var(--tx2);font-size:16px;flex:none}
+.recents{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.recents div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--tx2);width:62px;flex:none}
+.recents .ap{width:58px;height:58px;border-radius:14px}
+.list{background:var(--s1);border-radius:var(--r);border:.5px solid var(--line);overflow:hidden}
+.list>div{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px}
+.list>div+div{border-top:.5px solid var(--line)}
+.list .ap{width:38px;height:38px}
+.list .tx{flex:1;min-width:0}.list .tx b{display:block;font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list .tx small{font-size:13px;color:var(--tx2)}
+.list .cv{color:var(--tx3)}
+.sk{animation:pulse 1.2s ease-in-out infinite}
+.sk i{display:block;background:var(--s3);border-radius:8px}
+@keyframes pulse{50%{opacity:.4}}
+/* aktar */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.tile{background:var(--s1);border:.5px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-height:108px}
+.tile:active{background:var(--s2)}
+.tile.main{grid-column:span 2;flex-direction:row;align-items:center;min-height:92px;gap:14px;background:var(--acc);border-color:transparent;color:#fff}
+.tile.main small{color:rgba(255,255,255,.78)}
+.tile .bd{width:44px;height:44px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.tile.main .bd{background:rgba(255,255,255,.2);color:#fff}
+.tile b{display:block;font-size:16px;font-weight:700}.tile small{font-size:13px;color:var(--tx2)}
+.clip{display:flex;gap:10px;align-items:center}
+.clip p{flex:1;font-size:15px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;flex:none;text-align:center}
+.btn.g{background:var(--s3);color:var(--tx)}
+.fic{width:38px;height:38px;border-radius:9px;background:var(--s3);display:grid;place-items:center;flex:none}
+/* TV */
+.tvhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tvhead .bd{width:44px;height:44px;border-radius:12px;background:var(--s3);display:grid;place-items:center}
+.tvhead b{display:block;font-size:17px;font-weight:700}.tvhead small{font-size:13px;color:var(--tx2)}
+.pill2{display:flex;flex-direction:column;width:64px;border-radius:32px;background:var(--s2);overflow:hidden;flex:none}
+.pill2 button{height:56px;display:grid;place-items:center;border-radius:0}
+.pill2 button:active{background:var(--s3);transform:none}
+.pill2 span{text-align:center;font-size:11px;font-weight:600;color:var(--tx2);letter-spacing:.04em;text-transform:uppercase;padding:2px 0}
+.tvmid{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.tvmid .cp{zoom:.8;margin:0;flex:none}
+.tvmid .pill2{width:56px}
+.tvapps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tvapps button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--tx2)}
+.tvapps .ap{width:100%;height:auto;aspect-ratio:1/1;border-radius:14px}
+/* sheet'ler */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+[data-theme=light] #scrim{background:rgba(0,0,0,.28)}
+#scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;z-index:30;background:var(--sheet);border-radius:28px 28px 0 0;border-top:.5px solid var(--line);transform:translateY(105%);transition:transform .42s var(--spring);display:flex;flex-direction:column;max-height:92%}
+.sheet.on{transform:none}
+.sheet .gr{width:36px;height:5px;border-radius:3px;background:var(--s4);margin:8px auto 4px;flex:none}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 10px;flex:none}
+.sheet .hd b{font-size:17px;font-weight:700}.sheet .hd button{color:var(--acc);font-weight:600;font-size:17px}
+.sheet .body{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(var(--bot) + 20px);scrollbar-width:none}
+.grp{background:var(--s1);border-radius:var(--r-s);overflow:hidden;margin-bottom:18px}
+[data-theme=light] .sheet .grp{background:var(--s2)}
+.grp>div{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px}
+.grp>div+div{border-top:.5px solid var(--line)}
+.grp .sq{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.grp .sq.g{background:#8e8e93}.grp .sq.o{background:var(--warn)}.grp .sq.k{background:var(--ok)}.grp .sq.p{background:#bf5af2}
+.grp .sq .i{width:18px;height:18px}
+.grp span.t{flex:1;font-size:16px}.grp small{color:var(--tx2);font-size:14px}.grp .cv{color:var(--tx3)}
+.grp .ap{width:30px;height:30px}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--s4);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:left .2s var(--ease)}
+.sw.on{background:var(--ok)}.sw.on::after{left:22px}
+.acs{display:flex;gap:14px;padding:14px;justify-content:space-between}
+.acs i{width:34px;height:34px;border-radius:50%;display:block;position:relative}
+.acs i.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--tx)}
+/* güç menüsü */
+#pmenu{position:fixed;top:calc(var(--top) + 58px);right:16px;width:250px;z-index:30;background:var(--sheet);backdrop-filter:blur(20px);border-radius:16px;border:.5px solid var(--line);box-shadow:var(--shadow);overflow:hidden;transform-origin:top right;transform:scale(.88);opacity:0;pointer-events:none;transition:.22s var(--spring)}
+#pmenu.on{transform:none;opacity:1;pointer-events:auto}
+#pmenu button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 14px;font-size:16px;border-radius:0}
+#pmenu button+button{border-top:.5px solid var(--line)}
+#pmenu button:active{background:var(--s3);transform:none}
+#pmenu .sep{height:6px;background:var(--s2)}
+#pmenu .dng{color:var(--bad)}
+/* klavye: sheet değil, sabit panel; pad küçülür */
+#kbd{flex:none;display:none;background:var(--s1);border-top:.5px solid var(--line);padding-bottom:calc(var(--bot) + 8px)}
+.kbd-on #kbd{display:block;animation:in .26s var(--ease)}
+#kbd .seg{margin:10px 16px 8px}
+.strip{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 16px 8px}
+.strip button{flex:none;height:32px;padding:0 14px;border-radius:16px;background:var(--s3);font-size:13px;font-weight:600}
+.keys{padding:0 5px;display:flex;flex-direction:column;gap:7px}
+.krow{display:flex;gap:5px;justify-content:center}
+.krow button{flex:1;height:42px;max-width:36px;border-radius:7px;background:var(--s3);font-size:17px;text-align:center;display:grid;place-items:center}
+.krow button:active{background:var(--s4);transform:none}
+.krow button.w{max-width:52px;background:var(--s2)}
+.krow button.sp{max-width:none;flex:5}
+.krow button.ent{max-width:none;flex:1.6;background:var(--acc);color:#fff}
+/* bağlantı yok */
+#offline{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:32px;background:var(--bg)}
+.off #offline{display:flex}
+#offline .ico{width:76px;height:76px;border-radius:24px;background:var(--s2);display:grid;place-items:center;color:var(--tx2);margin-bottom:6px}
+#offline h2{font-size:22px;letter-spacing:-.02em}
+#offline p{color:var(--tx2);font-size:15px;max-width:270px}
+#offline .row{display:flex;flex-direction:column;gap:8px;width:100%;max-width:260px;margin-top:14px}
+#offline .btn{height:48px;border-radius:24px;font-size:16px}
+/* ilk açılış */
+#onb{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;max-width:480px;margin:0 auto;padding:calc(var(--top) + 56px) 24px calc(var(--bot) + 20px)}
+#onb.on{display:flex}
+#onb .logo{width:84px;height:84px;border-radius:24px;background:var(--acc);display:grid;place-items:center;color:#fff;margin-bottom:22px}
+#onb .logo .i{width:44px;height:44px}
+#onb h1{font-size:34px;letter-spacing:-.03em;line-height:1.05}
+#onb p.sub{color:var(--tx2);font-size:17px;margin:8px 0 28px}
+.step{display:flex;gap:14px;align-items:center;padding:14px 0}
+.step+.step{border-top:.5px solid var(--line)}
+.step .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--s3);color:var(--tx2);flex:none}
+.step.done .n{background:var(--ok);color:#fff}.step.cur .n{background:var(--acc);color:#fff}
+.step b{display:block;font-size:17px;font-weight:600}.step small{font-size:14px;color:var(--tx2)}
+.step.todo b{color:var(--tx2)}
+#onb .go{margin-top:auto;height:54px;border-radius:27px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;text-align:center}
+
+.sheet .hd{display:grid;grid-template-columns:1fr auto 1fr}
+.sheet .hd>:last-child{justify-self:end}
+.sheet .hd .bk{display:flex;align-items:center;gap:2px;justify-self:start;visibility:hidden;font-size:16px}
+.sheet.sub .hd .bk{visibility:visible}
+.pg{display:none}.pg.on{display:block;animation:in .22s var(--ease)}
+.grp>div.rowsl{flex-direction:column;align-items:stretch;justify-content:center;padding:12px 14px;gap:10px;height:auto}
+.rowsl .lh{display:flex;align-items:center;justify-content:space-between}
+.slider.m{height:32px;border-radius:10px;flex:none}.slider.m i{border-radius:10px 0 0 10px}
+[data-drag]{touch-action:none;cursor:pointer}
+.seg.in{margin:0;width:100%}
+.note{font-size:13px;color:var(--tx2);margin:-10px 8px 18px;line-height:1.35}
+.prev{height:120px;border-radius:16px;background:var(--pad);border:.5px solid var(--line);position:relative;overflow:hidden;margin-bottom:18px;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.4px);background-size:20px 20px}
+.prev b{position:absolute;left:14px;top:14px;height:26px;padding:0 12px;border-radius:13px;background:var(--acc);color:#fff;font-size:12px;display:flex;align-items:center}
+.prev i{position:absolute;left:14px;bottom:14px;width:96px;height:6px;border-radius:3px;background:var(--acc)}
+.prev u{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:50%;background:var(--acc-soft);border:1.5px solid var(--acc)}
+#hud{position:fixed;top:calc(var(--top) + 12px);left:50%;transform:translate(-50%,-90px);z-index:50;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:22px;background:var(--sheet);border:.5px solid var(--line);box-shadow:var(--shadow);transition:transform .4s var(--spring);font-weight:700;pointer-events:none}
+#hud.on{transform:translate(-50%,0)}#hud .bar{width:96px}#hud b{width:26px;text-align:right}
+.dvc{display:flex;align-items:center;gap:12px;min-height:64px!important}
+.dvc .bd{width:40px;height:40px;border-radius:11px;background:var(--s3);display:grid;place-items:center;flex:none}
+.dvc .tx{flex:1;min-width:0}.dvc b{display:block;font-weight:600;font-size:16px}.dvc small{font-size:13px;color:var(--tx2)}
+.dvc .st{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}.dvc.offl .st{background:var(--tx3)}.dvc.offl{opacity:.65}
+.ta{min-height:96px;border-radius:14px;background:var(--s3);padding:12px 14px;font-size:16px;color:var(--tx3)}
+.ta.big{min-height:120px}
+.drop{border:1.5px dashed var(--s4);border-radius:var(--r);padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--tx2);font-size:14px;margin-bottom:18px}
+.drop .bd{width:48px;height:48px;border-radius:14px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
+.prog{height:4px;border-radius:2px;background:var(--s3);margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;width:62%;background:var(--acc);border-radius:2px}
+.gn{width:30px;height:30px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+#lock{position:fixed;inset:0;z-index:45;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;max-width:480px;margin:0 auto;padding:calc(var(--top) + 70px) 20px calc(var(--bot) + 30px)}
+#lock.on{display:flex}
+#lock .tm2{font:600 84px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.04em}
+#lock .dt{font-size:20px;color:rgba(235,235,245,.6);margin-top:6px}
+#lock .wg{margin-top:auto;width:100%;background:#1c1c1e;border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px}
+#lock .wg .art{width:52px;height:52px;border-radius:10px}
+#lock .wg b{display:block;font-size:16px}#lock .wg small{color:rgba(235,235,245,.6);font-size:13px}
+#lock .wg .ctl{margin-left:auto;display:flex;gap:2px}#lock .wg .ctl .i{width:26px;height:26px}
+.rec .dot{background:var(--warn);box-shadow:0 0 0 3px rgba(255,159,10,.2);animation:pulse 1s ease-in-out infinite}
+.pad{touch-action:none}
+@media(min-width:700px){#app{max-width:640px}}
+@media(orientation:landscape) and (max-height:520px){
+ #app{max-width:none;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto 1fr auto;border:0}
+ #tabs{grid-column:1;grid-row:1/4;flex-direction:column;justify-content:center;gap:6px;border-top:0;border-right:.5px solid var(--line);padding:var(--top) 6px 8px}
+ #tabs button{flex:none;padding:10px 0}
+ #top{grid-column:2;grid-row:1;padding-top:8px}#views{grid-column:2;grid-row:2}#kbd{grid-column:2;grid-row:3}
+ .sheet{max-width:560px}.padwrap{margin-top:0}.dock{padding:8px 16px}.clickbar{height:52px}
+}
+.rchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rchips button{height:34px;padding:0 14px;border-radius:17px;background:var(--s2);font-size:13px;font-weight:600;color:var(--tx)}
+.rchips button:active{transform:scale(.96);background:var(--s3)}
+.pcode{text-align:center;padding:14px 0 4px}
+.pcode b{display:block;font-size:44px;letter-spacing:.16em;font-weight:700;font-variant-numeric:tabular-nums;margin-left:.16em}
+.pcode small{color:var(--tx2);font-size:13px}
+.qr{width:148px;height:148px;margin:14px auto 18px;border-radius:16px;background:#fff;padding:12px}
+.qr svg{width:100%;height:100%;display:block}
+.mini{height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;background:var(--s3);color:var(--tx);margin-left:auto}
+.mini.bad{color:var(--bad)}
+.mini.acc{color:var(--acc)}
+.bigbtn{width:100%;height:46px;border-radius:23px;margin:4px 0 8px;font-size:16px}
+</style>
+</head>
+<body>
+<!--SPRITE-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="a-chrome" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#fff"/><circle cx="20" cy="20" r="12" fill="#ea4335"/><path d="M20 20 L30.4 26 A12 12 0 0 1 9.6 26Z" fill="#fbbc05"/><path d="M20 20 L9.6 26 A12 12 0 0 1 20 8Z" fill="#34a853"/><circle cx="20" cy="20" r="6.2" fill="#fff"/><circle cx="20" cy="20" r="4.6" fill="#4285f4"/></symbol>
+  <symbol id="a-spotify" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#1db954"/><g fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M11 15.5Q20 12 29.5 16.5"/><path d="M12.5 21.5Q20 18.5 28 22.5"/><path d="M14 27Q20 24.5 26.5 28"/></g></symbol>
+  <symbol id="a-vlc" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#1c1c1e"/><path d="M20 8 28.5 29H11.5Z" fill="#ff8800"/><path d="M16.5 20h7M14.5 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="29" width="20" height="3" rx="1.5" fill="#ff8800"/></symbol>
+  <symbol id="a-discord" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#5865f2"/><path d="M12 14Q20 10 28 14L30 27Q20 31 10 27Z" fill="#fff"/><circle cx="16.5" cy="21" r="2.2" fill="#5865f2"/><circle cx="23.5" cy="21" r="2.2" fill="#5865f2"/></symbol>
+  <symbol id="a-folder" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#2c2c2e"/><path d="M9 13h8l3 3.5h11V29H9Z" fill="#ffc83d"/><path d="M9 18h22v11H9Z" fill="#ffb300"/></symbol>
+  <symbol id="a-obs" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#302e31"/><circle cx="20" cy="20" r="10" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="12" r="3.6" fill="#fff"/><circle cx="13" cy="24" r="3.6" fill="#fff"/><circle cx="27" cy="24" r="3.6" fill="#fff"/></symbol>
+  <symbol id="a-netflix" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#141414"/><path d="M14 10v20M26 10v20" stroke="#e50914" stroke-width="4.4"/><path d="M14 10 26 30" stroke="#b20710" stroke-width="4.4"/></symbol>
+  <symbol id="a-youtube" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#212121"/><rect x="8" y="12" width="24" height="16" rx="5" fill="#f03"/><path d="M17.5 16.5v7l6-3.5Z" fill="#fff"/></symbol>
+  <symbol id="a-prime" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0f171e"/><text x="20" y="22" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11" fill="#fff">prime</text><path d="M10 27Q20 32 30 27" fill="none" stroke="#00a8e1" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="a-disney" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0b1e5b"/><text x="20" y="25" text-anchor="middle" font-family="Georgia" font-style="italic" font-weight="700" font-size="15" fill="#fff">D+</text></symbol>
+  <symbol id="a-adobe" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#e1251b"/><path d="M12 29 20 11l8 18h-4l-4-9-4 9Z" fill="#fff"/></symbol>
+  <symbol id="a-battle" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0a2a5e"/><circle cx="20" cy="20" r="9" fill="none" stroke="#00aeff" stroke-width="3"/><circle cx="20" cy="20" r="3" fill="#fff"/></symbol>
+  <symbol id="a-calc" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#ff9f0a"/><rect x="9" y="9" width="22" height="7" rx="2" fill="#1c1c1e"/><g fill="#fff"><rect x="9" y="19" width="6" height="5" rx="1.5"/><rect x="17" y="19" width="6" height="5" rx="1.5"/><rect x="25" y="19" width="6" height="5" rx="1.5"/><rect x="9" y="27" width="6" height="5" rx="1.5"/><rect x="17" y="27" width="6" height="5" rx="1.5"/><rect x="25" y="27" width="6" height="5" rx="1.5"/></g></symbol>
+</svg>
+
+<div id="app">
+  <header id="top">
+    <button class="chip" data-open="device" aria-label="Cihaz seç"><i class="dot"></i><svg class="i s"><use href="#i-desktop"/></svg><span class="nm"><b>Salon PC</b><small id="sub">12 ms · Wi-Fi iyi</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></button>
+    <button class="rb" id="pbtn" aria-label="Güç"><svg class="i s"><use href="#i-power"/></svg></button>
+    <button class="rb" data-open="settings" aria-label="Ayarlar"><svg class="i s"><use href="#i-gear"/></svg></button>
+  </header>
+
+  <main id="views">
+    <section class="view on" id="v-pad">
+      <div class="padwrap">
+        <div class="pad" id="surface">
+          <div class="mid"><span><svg class="i"><use href="#i-touchpad"/></svg>Parmağını sürükle</span></div>
+          <div class="hints"><span>1 parmak · imleç</span><span>2 · kaydır</span><span>3 · masaüstü</span></div>
+        </div>
+        <div class="clickbar"><button><svg class="i s"><use href="#i-mouse-l"/></svg>Sol tık</button><button><svg class="i s"><use href="#i-mouse-r"/></svg>Sağ tık</button></div>
+      </div>
+      <div class="dock">
+        <button class="kb acc" data-kbd><svg class="i s"><use href="#i-keyboard"/></svg>Klavye</button>
+        <button><svg class="i s"><use href="#i-gauge"/></svg>Hava faresi</button>
+        <button data-open="gest"><svg class="i s"><use href="#i-search"/></svg>Jestler</button>
+      </div>
+    </section>
+
+    <section class="view" id="v-remote">
+      <div class="seg" id="rseg"><button class="on" data-r="pc">PC</button><button data-r="tv">TV</button></div>
+      <div class="scroll" id="r-pc">
+        <div class="card">
+          <div class="np"><div class="art"><svg class="i l"><use href="#i-play"/></svg></div><div style="min-width:0"><b>Dune: Part Two</b><small><i></i>Netflix · Chrome</small></div></div>
+          <div class="scrub"><div class="bar" data-drag style="padding:10px 0;background:none;height:25px;margin-top:-10px;background-clip:content-box"><i style="width:38%;top:10px;bottom:10px;position:absolute"></i><u style="left:38%"></u></div><div class="tm"><span>52:14</span><span>−1:24:08</span></div></div>
+          <div class="trans"><button><svg class="i"><use href="#i-prev"/></svg></button><button><svg class="i"><use href="#i-back10"/></svg></button><button class="play"><svg class="i l"><use href="#i-pause"/></svg></button><button><svg class="i"><use href="#i-fwd10"/></svg></button><button><svg class="i"><use href="#i-next"/></svg></button></div>
+        </div>
+        <div class="cp" data-cp></div>
+        <div class="trio"><button><svg class="i s"><use href="#i-back"/></svg>Geri</button><button><svg class="i s"><use href="#i-fullscreen"/></svg>Tam ekran</button><button><svg class="i s"><use href="#i-house"/></svg>Masaüstü</button></div>
+        <div class="cap">Oynatıcı</div>
+        <div class="rchips"><button>Altyazı</button><button>Ses dili</button><button>Kalite</button><button>Hız 1×</button><button>Sinema modu</button></div>
+      </div>
+      <div class="scroll" id="r-tv" style="display:none">
+        <div class="tvhead"><span class="bd"><svg class="i"><use href="#i-tv"/></svg></span><span style="flex:1"><b>Oturma odası TV</b><small>LG webOS · bağlı</small></span><button class="btn g">Giriş</button></div>
+        <div class="tvmid">
+          <div class="pill2"><button><svg class="i"><use href="#i-add"/></svg></button><span>Ses</span><button><svg class="i"><use href="#i-minus"/></svg></button></div>
+          <div class="cp" data-cp></div>
+          <div class="pill2"><button><svg class="i"><use href="#i-up"/></svg></button><span>Kanal</span><button><svg class="i"><use href="#i-down"/></svg></button></div>
+        </div>
+        <div class="trio"><button><svg class="i s"><use href="#i-back"/></svg>Geri</button><button><svg class="i s"><use href="#i-house"/></svg>Ana</button><button><svg class="i s"><use href="#i-mute"/></svg>Sessiz</button></div>
+        <div class="cap" style="margin-top:6px">Uygulamalar</div>
+        <div class="tvapps"><button><svg class="ap"><use href="#a-netflix"/></svg>Netflix</button><button><svg class="ap"><use href="#a-youtube"/></svg>YouTube</button><button><svg class="ap"><use href="#a-prime"/></svg>Prime</button><button><svg class="ap"><use href="#a-disney"/></svg>Disney+</button></div>
+        <div class="trio" style="margin-top:14px"><button><svg class="i s"><use href="#i-keyboard"/></svg>Yaz</button><button><svg class="i s"><use href="#i-touchpad"/></svg>İmleç</button><button><svg class="i s"><use href="#i-power"/></svg>Kapat</button></div>
+      </div>
+      <div class="vbar"><button class="rb"><svg class="i s"><use href="#i-mute"/></svg></button><div class="slider" data-drag data-out="#vout" data-hud><i style="width:46%"></i></div><output id="vout">46</output><button class="rb" data-open="mixer"><svg class="i s"><use href="#i-mixer"/></svg></button></div>
+    </section>
+
+    <section class="view" id="v-apps">
+      <div class="h1">Uygulamalar</div>
+      <div class="search"><svg class="i s"><use href="#i-search"/></svg>Ara</div>
+      <div class="seg"><button class="on">Açık pencereler</button><button>Başlat</button></div>
+      <div class="scroll" id="appsbody">
+        <div class="cap" style="margin-top:0">Son kullanılanlar</div>
+        <div class="recents"><div><svg class="ap"><use href="#a-chrome"/></svg>Chrome</div><div><svg class="ap"><use href="#a-spotify"/></svg>Spotify</div><div><svg class="ap"><use href="#a-vlc"/></svg>VLC</div><div><svg class="ap"><use href="#a-discord"/></svg>Discord</div><div><svg class="ap"><use href="#a-folder"/></svg>Explorer</div><div><svg class="ap"><use href="#a-obs"/></svg>OBS</div></div>
+        <div class="cap">Açık pencereler</div>
+        <div class="list real">
+          <div><svg class="ap"><use href="#a-chrome"/></svg><span class="tx"><b>Dune: Part Two</b><small>Chrome</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+          <div><svg class="ap"><use href="#a-spotify"/></svg><span class="tx"><b>Spotify</b><small>Çalıyor</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+          <div><svg class="ap"><use href="#a-discord"/></svg><span class="tx"><b>Discord</b><small>3 yeni mesaj</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        </div>
+        <div class="list sk" style="display:none">
+          <div><i style="width:38px;height:38px"></i><span class="tx"><i style="height:14px;width:60%;margin-bottom:8px"></i><i style="height:10px;width:35%"></i></span></div>
+          <div><i style="width:38px;height:38px"></i><span class="tx"><i style="height:14px;width:48%;margin-bottom:8px"></i><i style="height:10px;width:30%"></i></span></div>
+          <div><i style="width:38px;height:38px"></i><span class="tx"><i style="height:14px;width:66%;margin-bottom:8px"></i><i style="height:10px;width:40%"></i></span></div>
+        </div>
+        <div class="cap">Tüm uygulamalar</div>
+        <div class="list">
+          <div><svg class="ap"><use href="#a-adobe"/></svg><span class="tx"><b>Adobe Reader</b></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+          <div><svg class="ap"><use href="#a-battle"/></svg><span class="tx"><b>Battle.net</b></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+          <div><svg class="ap"><use href="#a-calc"/></svg><span class="tx"><b>Calculator</b></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-share">
+      <div class="h1">Aktar</div>
+      <div class="scroll">
+        <div class="tiles">
+          <button class="tile main"><span class="bd"><svg class="i"><use href="#i-photo"/></svg></span><span><b>Ekran görüntüsü al</b><small>PC ekranı telefonda açılır</small></span></button>
+          <button class="tile" data-open="clip"><span class="bd"><svg class="i"><use href="#i-clipboard"/></svg></span><span><b>Pano</b><small>Metin gönder / al</small></span></button>
+          <button class="tile" data-open="file"><span class="bd"><svg class="i"><use href="#i-upload"/></svg></span><span><b>Dosya</b><small>Foto, belge gönder</small></span></button>
+        </div>
+        <div class="cap">PC panosu</div>
+        <div class="card"><div class="clip"><p>https://couch-remote.lokma.workers.dev</p><button class="btn">Kopyala</button></div></div>
+        <div class="cap" style="margin-top:8px">Son aktarılanlar</div>
+        <div class="list">
+          <div><span class="fic"><svg class="i s"><use href="#i-photo"/></svg></span><span class="tx"><b>IMG_4021.jpg</b><small>2,4 MB · bugün 21:08</small></span><svg class="i xs cv" style="color:var(--ok)"><use href="#i-check"/></svg></div>
+          <div><span class="fic"><svg class="i s"><use href="#i-folder"/></svg></span><span class="tx"><b>rapor.pdf</b><small>840 KB · dün</small></span><svg class="i xs cv" style="color:var(--ok)"><use href="#i-check"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="offline">
+      <div class="ico"><svg class="i l"><use href="#i-wifi-off"/></svg></div>
+      <h2 id="oh">PC'ye ulaşılamıyor</h2>
+      <p id="op">Salon PC kapalı olabilir ya da başka bir Wi-Fi ağındasın.</p>
+      <div class="row"><button class="btn" id="ob">Tekrar dene</button><button class="btn g">Sorun gider</button></div>
+    </div>
+  </main>
+
+  <section id="kbd">
+    <div class="seg" id="kseg"><button class="on" data-k="keys">Tuşlar</button><button data-k="type">Yazı</button></div>
+    <div id="k-keys"><div class="strip"><button>Kopyala</button><button>Yapıştır</button><button>Geri al</button><button>Alt + Tab</button><button>Esc</button><button>Win</button></div>
+    <div class="keys">
+      <div class="krow"><button>q</button><button>w</button><button>e</button><button>r</button><button>t</button><button>y</button><button>u</button><button>ı</button><button>o</button><button>p</button></div>
+      <div class="krow"><button>a</button><button>s</button><button>d</button><button>f</button><button>g</button><button>h</button><button>j</button><button>k</button><button>l</button></div>
+      <div class="krow"><button class="w"><svg class="i s"><use href="#i-shift"/></svg></button><button>z</button><button>x</button><button>c</button><button>v</button><button>b</button><button>n</button><button>m</button><button class="w"><svg class="i s"><use href="#i-backspace"/></svg></button></div>
+      <div class="krow"><button class="w">ctrl</button><button class="w">alt</button><button class="sp"></button><button class="ent"><svg class="i s"><use href="#i-return"/></svg></button></div>
+    </div></div>
+    <div id="k-type" style="display:none;padding:0 16px"><div class="ta">Yazdığın metin PC'deki imlece gider…</div><div class="strip" style="padding:10px 0 4px"><button>Son: toplantı notları</button><button>Son: https://couch…</button></div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn g" style="flex:1;height:44px;border-radius:22px">Temizle</button><button class="btn" style="flex:2;height:44px;border-radius:22px">Gönder</button></div></div>
+  </section>
+
+  <nav id="tabs">
+    <button class="on" data-v="pad"><svg class="i"><use href="#i-touchpad"/></svg>Touchpad</button>
+    <button data-v="remote"><svg class="i"><use href="#i-remote"/></svg>Kumanda</button>
+    <button data-v="apps"><svg class="i"><use href="#i-grid"/></svg>Uygulamalar</button>
+    <button data-v="share"><svg class="i"><use href="#i-transfer"/></svg>Aktar</button>
+  </nav>
+</div>
+
+<div id="scrim"></div>
+
+<div id="pmenu">
+  <button><svg class="i s"><use href="#i-display-off"/></svg>Ekranı kapat</button>
+  <button><svg class="i s"><use href="#i-lock"/></svg>Kilitle</button>
+  <button><svg class="i s"><use href="#i-sleep"/></svg>Uyut</button>
+  <button data-open="timer"><svg class="i s"><use href="#i-timer"/></svg>Zamanlayıcı<small style="margin-left:auto;color:var(--acc);font-size:13px">Film bitince</small></button>
+  <button data-open="scenes"><svg class="i s"><use href="#i-tv"/></svg>Sahneler<svg class="i xs cv" style="margin-left:auto;color:var(--tx3)"><use href="#i-chevron"/></svg></button>
+  <div class="sep"></div>
+  <button><svg class="i s"><use href="#i-restart"/></svg>Yeniden başlat</button>
+  <button class="dng"><svg class="i s"><use href="#i-power"/></svg>Kapat</button>
+</div>
+
+<section class="sheet" id="mixer">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Ses ve ekran</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="grp">
+      <div><svg class="ap"><use href="#a-chrome"/></svg><span class="t">Chrome</span><small>80</small></div>
+      <div><svg class="ap"><use href="#a-spotify"/></svg><span class="t">Spotify</span><small>45</small></div>
+      <div><svg class="ap"><use href="#a-discord"/></svg><span class="t">Discord</span><small>100</small></div>
+    </div>
+    <div class="grp"><div><span class="sq g"><svg class="i"><use href="#i-vol-down"/></svg></span><span class="t">Ses çıkışı</span><small>Hoparlör</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div></div>
+    <div class="cap">Uygulama açılınca ses</div>
+    <div class="grp">
+      <div><svg class="ap"><use href="#a-netflix"/></svg><span class="t">Netflix</span><small>40</small><span class="sw on"></span></div>
+      <div><svg class="ap"><use href="#a-spotify"/></svg><span class="t">Spotify</span><small>55</small><span class="sw on"></span></div>
+      <div style="color:var(--acc)"><span class="sq" style="background:var(--acc-soft);color:var(--acc)"><svg class="i"><use href="#i-add"/></svg></span><span class="t">Profil ekle</span></div>
+    </div>
+    <div class="cap">Ekran</div>
+    <div class="grp"><div class="rowsl"><div class="lh"><span class="t">Parlaklık</span><small id="o-Par">70</small></div><div class="slider m" data-drag data-out="#o-Par"><i style="width:70%"></i></div></div><div><span class="t">Gece ışığı</span><span class="sw"></span></div></div>
+  </div>
+</section>
+
+<section class="sheet" id="settings" style="height:90%">
+  <div class="gr"></div>
+  <div class="hd"><button class="bk" id="sback"><svg class="i xs" style="transform:rotate(180deg)"><use href="#i-chevron"/></svg>Ayarlar</button><b id="stt">Ayarlar</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="pg on" data-pg="main">
+      <div class="grp">
+        <div data-go="touch"><span class="sq"><svg class="i"><use href="#i-touchpad"/></svg></span><span class="t">Touchpad</span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-go="kbd"><span class="sq g"><svg class="i"><use href="#i-keyboard"/></svg></span><span class="t">Klavye</span><small>Türkçe Q</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-go="look"><span class="sq p"><svg class="i"><use href="#i-moon"/></svg></span><span class="t">Görünüm</span><small>Koyu</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-go="beh"><span class="sq o"><svg class="i"><use href="#i-gauge"/></svg></span><span class="t">Davranış</span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+      </div>
+      <div class="grp">
+        <div data-open="device"><span class="sq k"><svg class="i"><use href="#i-desktop"/></svg></span><span class="t">Cihazlar ve TV</span><small>3 cihaz</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-open="shortcuts"><span class="sq g"><svg class="i"><use href="#i-remote"/></svg></span><span class="t">Siri ve Kestirmeler</span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-open="guest"><span class="sq o"><svg class="i"><use href="#i-lock"/></svg></span><span class="t">Misafir erişimi</span><small>Kapalı</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div data-open="phones"><span class="sq k"><svg class="i"><use href="#i-transfer"/></svg></span><span class="t">Eşleşmiş telefonlar</span><small>2</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+      </div>
+      <div class="grp">
+        <div><span class="sq g"><svg class="i"><use href="#i-wifi-off"/></svg></span><span class="t">Bağlantı sorun giderici</span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+        <div><span class="t">Hakkında</span><small>0.12.1</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+      </div>
+    </div>
+    <div class="pg" data-pg="touch" data-title="Touchpad">
+      <div class="cap" style="margin-top:0">Hareket</div>
+      <div class="grp"><div class="rowsl"><div class="lh"><span class="t">Hız</span><small id="o-Hız">6</small></div><div class="slider m" data-drag data-out="#o-Hız"><i style="width:60%"></i></div></div><div class="rowsl"><div class="lh"><span class="t">Kaydırma</span><small id="o-Kay">4</small></div><div class="slider m" data-drag data-out="#o-Kay"><i style="width:40%"></i></div></div></div>
+      <div class="cap">Dokunma</div>
+      <div class="grp"><div><span class="t">Dokunarak tıkla</span><span class="sw on"></span></div><div><span class="t">Doğal kaydırma</span><span class="sw on"></span></div><div><span class="t">Üç parmakla sürükle</span><span class="sw"></span></div></div>
+      <p class="note">Doğal kaydırma açıkken parmağın yukarı giderse sayfa yukarı kayar.</p>
+    </div>
+    <div class="pg" data-pg="kbd" data-title="Klavye">
+      <div class="grp"><div><span class="t">Düzen</span><small>Türkçe Q</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div><div><span class="t">Otomatik büyük harf</span><span class="sw on"></span></div><div><span class="t">Tuş sesi</span><span class="sw"></span></div></div>
+      <div class="cap">Kısayol şeridi</div>
+      <div class="grp"><div><span class="t">Kopyala · Yapıştır · Geri al</span><small>sabit</small></div><div><span class="t">Alt + Tab · Esc · Win</span><small>sabit</small></div></div>
+    </div>
+    <div class="pg" data-pg="look" data-title="Görünüm">
+      <div class="prev"><b>Salon PC</b><i></i><u></u></div>
+      <div class="cap" style="margin-top:0">Tema</div>
+      <div class="seg g" id="tseg" style="margin:0 0 18px"><button class="on" data-t="dark">Koyu</button><button data-t="light">Açık</button><button data-t="dark">Otomatik</button></div>
+      <div class="cap" style="margin-top:0">Vurgu rengi</div>
+      <div class="grp"><div class="acs" id="acs"><i style="background:#0a84ff" class="on"></i><i style="background:#30d158"></i><i style="background:#ff9f0a"></i><i style="background:#ff453a"></i><i style="background:#bf5af2"></i><i style="background:#64d2ff"></i></div></div>
+      <div class="grp"><div><span class="t">Dil</span><small>Türkçe</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div></div>
+    </div>
+    <div class="pg" data-pg="beh" data-title="Davranış">
+      <div class="cap" style="margin-top:0">Dokunma geri bildirimi</div>
+      <div class="seg g" style="margin:0 0 18px"><button>Kapalı</button><button class="on">Hafif</button><button>Güçlü</button></div>
+      <div class="grp"><div><span class="t">Cihaza göre ekranı aç</span><span class="sw on"></span></div><div><span class="t">Ekran açık kalsın</span><small>10 dk</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div></div>
+      <p class="note">TV seçiliyse Kumanda, PC seçiliyse Touchpad ile açılır.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="device">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Cihaz seç</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="cap" style="margin-top:0">Bilgisayarlar</div>
+    <div class="grp">
+      <div class="dvc"><span class="bd"><svg class="i"><use href="#i-desktop"/></svg></span><span class="tx"><b>Salon PC</b><small>Bağlı · 12 ms</small></span><svg class="i s" style="color:var(--acc)"><use href="#i-check"/></svg></div>
+      <div class="dvc offl"><span class="bd"><svg class="i"><use href="#i-desktop"/></svg></span><span class="tx"><b>Yatak odası PC</b><small>Kapalı</small></span><i class="st"></i></div>
+    </div>
+    <div class="cap">Televizyonlar</div>
+    <div class="grp"><div class="dvc"><span class="bd"><svg class="i"><use href="#i-tv"/></svg></span><span class="tx"><b>Oturma odası TV</b><small>LG webOS · bağlı</small></span><i class="st"></i></div></div>
+    <div class="grp"><div style="color:var(--acc)"><span class="sq" style="background:var(--acc-soft);color:var(--acc)"><svg class="i"><use href="#i-add"/></svg></span><span class="t">Cihaz ekle</span></div></div>
+  </div>
+</section>
+
+<section class="sheet" id="clip">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Pano</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="cap" style="margin-top:0">PC panosu</div>
+    <div class="card"><div class="clip"><p>https://couch-remote.lokma.workers.dev</p><button class="btn">Al</button></div></div>
+    <div class="rchips" style="margin-top:10px"><button>PC'de aç</button><button>Telefonda kopyala</button></div>
+    <p class="note" style="margin:8px 4px 0">Bağlantı algılandı.</p>
+    <div class="cap">Telefondan gönder</div>
+    <div class="ta">Metni yaz ya da yapıştır…</div>
+    <button class="btn" style="width:100%;height:46px;border-radius:23px;margin:10px 0 18px;font-size:16px">PC panosuna gönder</button>
+    <div class="cap" style="margin-top:0">Geçmiş</div>
+    <div class="list"><div><span class="tx"><b>toplantı notları taslağı</b><small>2 dk önce</small></span><svg class="i s cv"><use href="#i-clipboard"/></svg></div><div><span class="tx"><b>192.168.1.24</b><small>dün</small></span><svg class="i s cv"><use href="#i-clipboard"/></svg></div></div>
+  </div>
+</section>
+
+<section class="sheet" id="file">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Dosya gönder</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="seg g" id="fseg" style="margin:0 0 16px"><button class="on" data-f="up">Telefondan PC'ye</button><button data-f="down">PC'den telefona</button></div>
+    <div id="f-up"><div class="drop"><span class="bd"><svg class="i l"><use href="#i-upload"/></svg></span><b style="color:var(--tx);font-size:16px">Dosya seç</b>Foto, video ya da belge. PC'de İndirilenler'e kaydolur.</div>
+    <div class="cap" style="margin-top:0">Gönderiliyor</div>
+    <div class="list"><div><span class="fic"><svg class="i s"><use href="#i-photo"/></svg></span><span class="tx"><b>IMG_4022.mov</b><small>38 / 61 MB</small><div class="prog"><i></i></div></span></div></div>
+    <div class="cap">Bitenler</div>
+    <div class="list"><div><span class="fic"><svg class="i s"><use href="#i-photo"/></svg></span><span class="tx"><b>IMG_4021.jpg</b><small>2,4 MB · bugün 21:08</small></span><svg class="i xs" style="color:var(--ok)"><use href="#i-check"/></svg></div></div>
+    </div>
+    <div id="f-down" style="display:none">
+      <div class="drop"><span class="bd"><svg class="i l"><use href="#i-download"/></svg></span><b style="color:var(--tx);font-size:16px">PC'den gönder</b>PC'de bir dosyaya sağ tık, "Telefona gönder" seç. Burada görünür.</div>
+      <div class="cap" style="margin-top:0">Bekleyenler</div>
+      <div class="list">
+        <div><span class="fic"><svg class="i s"><use href="#i-folder"/></svg></span><span class="tx"><b>sunum-final.pptx</b><small>12 MB · 2 dk önce</small></span><button class="mini acc">İndir</button></div>
+        <div><span class="fic"><svg class="i s"><use href="#i-photo"/></svg></span><span class="tx"><b>ekran-0412.png</b><small>1,1 MB · 1 sa önce</small></span><button class="mini acc">İndir</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="scenes">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Sahneler</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="grp">
+      <div class="dvc"><span class="sq o"><svg class="i"><use href="#i-play"/></svg></span><span class="tx"><b>Film modu</b><small>Ekranı kapat · ses 40 · Netflix</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+      <div class="dvc"><span class="sq k"><svg class="i"><use href="#i-vol-up"/></svg></span><span class="tx"><b>Müzik</b><small>Spotify · ses 55</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+      <div class="dvc"><span class="sq p"><svg class="i"><use href="#i-sleep"/></svg></span><span class="tx"><b>Uyku</b><small>Ekranı kapat · 30 dk sonra uyut</small></span><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+    </div>
+    <div class="grp"><div style="color:var(--acc)"><span class="sq" style="background:var(--acc-soft);color:var(--acc)"><svg class="i"><use href="#i-add"/></svg></span><span class="t">Yeni sahne</span></div></div>
+  </div>
+</section>
+
+<section class="sheet" id="gest">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Jestler</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="grp">
+      <div><span class="gn">1</span><span class="t">Sürükle</span><small>İmleci taşı</small></div>
+      <div><span class="gn">1</span><span class="t">Dokun</span><small>Sol tık</small></div>
+      <div><span class="gn">2</span><span class="t">Dokun</span><small>Sağ tık</small></div>
+      <div><span class="gn">2</span><span class="t">Sürükle</span><small>Kaydır</small></div>
+      <div><span class="gn">3</span><span class="t">Yukarı</span><small>Görev görünümü</small></div>
+      <div><span class="gn">3</span><span class="t">Yana</span><small>Masaüstü değiştir</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="shortcuts">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Siri ve Kestirmeler</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="cap" style="margin-top:0">Kestirme olarak ekle</div>
+    <div class="grp">
+      <div class="dvc"><span class="sq o"><svg class="i"><use href="#i-play"/></svg></span><span class="tx"><b>Film modu</b><small>"Hey Siri, film modu"</small></span><button class="mini acc">Ekle</button></div>
+      <div class="dvc"><span class="sq g"><svg class="i"><use href="#i-display-off"/></svg></span><span class="tx"><b>Ekranı kapat</b><small>Tek dokunuş</small></span><button class="mini acc">Ekle</button></div>
+      <div class="dvc"><span class="sq k"><svg class="i"><use href="#i-mute"/></svg></span><span class="tx"><b>Sesi sustur</b><small>Tek dokunuş</small></span><button class="mini acc">Ekle</button></div>
+      <div class="dvc"><span class="sq p"><svg class="i"><use href="#i-sleep"/></svg></span><span class="tx"><b>PC'yi uyut</b><small>Tek dokunuş</small></span><button class="mini acc">Ekle</button></div>
+    </div>
+    <div class="cap">Ana ekran widget'ı</div>
+    <div class="card" style="padding:14px"><div style="display:flex;justify-content:space-around"><span class="rb" style="width:52px;height:52px;border-radius:26px;display:grid;place-items:center;background:var(--s3)"><svg class="i"><use href="#i-play"/></svg></span><span class="rb" style="width:52px;height:52px;border-radius:26px;display:grid;place-items:center;background:var(--s3)"><svg class="i"><use href="#i-mute"/></svg></span><span class="rb" style="width:52px;height:52px;border-radius:26px;display:grid;place-items:center;background:var(--s3)"><svg class="i"><use href="#i-power"/></svg></span></div></div>
+    <p class="note" style="margin:8px 4px 0">Widget iOS sınırı nedeniyle yalnız kestirme olarak çalışır.</p>
+  </div>
+</section>
+
+<section class="sheet" id="timer">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Zamanlayıcı</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="card" style="padding:14px 16px"><b style="font-size:16px">Film bitince uyut</b><div style="color:var(--tx2);font-size:13px;margin-top:3px">Dune: Part Two · 1 sa 24 dk kaldı</div></div>
+    <div class="grp" style="margin-top:12px"><div><span class="t">Film bitince</span><span class="sw on"></span></div></div>
+    <div class="cap">Ya da süre ver</div>
+    <div class="seg g" style="margin:0 0 18px"><button>15 dk</button><button class="on">30 dk</button><button>1 sa</button><button>2 sa</button></div>
+    <div class="cap" style="margin-top:0">Süre dolunca</div>
+    <div class="seg g" style="margin:0 0 8px"><button class="on">Uyut</button><button>Ekranı kapat</button><button>Kapat</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="guest">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Misafir erişimi</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="pcode"><b>482 917</b><small>14:52 sonra geçersiz · tek kullanım</small></div>
+    <div class="qr" id="qr"></div>
+    <div class="grp">
+      <div><span class="t">Yetki</span><small>Yalnız Kumanda</small></div>
+      <div><span class="t">Dosya ve ayarlar</span><small>Kapalı</small></div>
+      <div><span class="t">Süre</span><small>15 dk</small><svg class="i xs cv"><use href="#i-chevron"/></svg></div>
+    </div>
+    <button class="btn bigbtn">Yeni kod</button>
+    <button class="btn g bigbtn" style="color:var(--bad)">Kodu iptal et</button>
+  </div>
+</section>
+
+<section class="sheet" id="phones">
+  <div class="gr"></div>
+  <div class="hd"><span></span><b>Eşleşmiş telefonlar</b><button data-close>Bitti</button></div>
+  <div class="body">
+    <div class="grp">
+      <div class="dvc"><span class="sq k"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><b>iPhone (bu cihaz)</b><small>Şimdi bağlı</small></span><i class="st"></i></div>
+      <div class="dvc"><span class="sq"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><b>iPad</b><small>3 gün önce görüldü</small></span><button class="mini bad">İptal et</button></div>
+    </div>
+    <p class="note" style="margin:10px 4px 0">İptal edilen telefon yeniden eşleşmeden bağlanamaz.</p>
+  </div>
+</section>
+
+<div id="hud"><svg class="i s"><use href="#i-vol-up"/></svg><div class="bar"><i style="width:46%"></i></div><b>46</b></div>
+
+<section id="lock">
+  <div class="tm2">21:08</div><div class="dt">Cuma, 4 Aralık</div>
+  <div class="wg"><div class="art"><svg class="i l"><use href="#i-play"/></svg></div><span><b>Dune: Part Two</b><small>Salon PC · Netflix</small></span><span class="ctl"><svg class="i"><use href="#i-pause"/></svg><svg class="i"><use href="#i-next"/></svg></span></div>
+</section>
+
+<section id="onb">
+  <div class="logo"><svg class="i"><use href="#i-touchpad"/></svg></div>
+  <h1>CouchRemote</h1>
+  <p class="sub">Telefonun PC'nin kumandası olsun. Üç adımda hazır.</p>
+  <div class="step done"><span class="n"><svg class="i s"><use href="#i-check"/></svg></span><span><b>PC ile eşleş</b><small>Salon PC bulundu</small></span></div>
+  <div class="step cur"><span class="n">2</span><span><b>Ana ekrana ekle</b><small>Paylaş → Ana Ekrana Ekle</small></span></div>
+  <div class="step todo"><span class="n">3</span><span><b>TV ekle</b><small>İsteğe bağlı</small></span></div>
+  <button class="go">Devam</button>
+</section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CP='<button class="u"><svg class="i"><use href="#i-up"/></svg></button><button class="l"><svg class="i"><use href="#i-left"/></svg></button><button class="ok">Tamam</button><button class="r"><svg class="i"><use href="#i-right"/></svg></button><button class="d"><svg class="i"><use href="#i-down"/></svg></button>';
+$$('[data-cp]').forEach(e=>e.innerHTML=CP);
+function go(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function closeAll(){$$('.sheet').forEach(s=>s.classList.remove('on'));$('#pmenu').classList.remove('on');$('#scrim').classList.remove('on')}
+function open(id){closeAll();$('#'+id).classList.add('on');$('#scrim').classList.add('on')}
+$$('#tabs button').forEach(b=>b.onclick=()=>{closeAll();go(b.dataset.v)});
+$$('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
+$$('[data-kbd]').forEach(b=>b.onclick=()=>document.body.classList.toggle('kbd-on'));
+$$('#rseg button').forEach(b=>b.onclick=()=>{$$('#rseg button').forEach(x=>x.classList.toggle('on',x===b));$('#r-pc').style.display=b.dataset.r==='pc'?'':'none';$('#r-tv').style.display=b.dataset.r==='tv'?'':'none'});
+$('#pbtn').onclick=()=>{const on=!$('#pmenu').classList.contains('on');closeAll();if(on){$('#pmenu').classList.add('on');$('#scrim').classList.add('on')}};
+$('#scrim').onclick=closeAll;$$('[data-close]').forEach(b=>b.onclick=closeAll);
+$('.go').onclick=()=>$('#onb').classList.remove('on');
+$('#surface').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),d=document.createElement('i');d.className='rip';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';e.currentTarget.append(d);setTimeout(()=>d.remove(),600)});
+window.show=(v,o)=>{closeAll();pg('main');$('#lock').classList.remove('on');document.body.classList.remove('kbd-on','off','rec');$('#onb').classList.remove('on');$('#sub').textContent='12 ms · Wi-Fi iyi';$('#oh').textContent="PC'ye ulaşılamıyor";$('#op').textContent='Salon PC kapalı olabilir ya da başka bir Wi-Fi ağındasın.';$('#ob').textContent='Tekrar dene';go(v);
+  if(o==='power'){$('#pmenu').classList.add('on');$('#scrim').classList.add('on')}
+  else if(o==='kbd')document.body.classList.add('kbd-on');
+  else if(o==='type'){document.body.classList.add('kbd-on');$('#kseg [data-k=type]').click()}
+  else if(o==='rec'){document.body.classList.add('rec');$('#sub').textContent='Yeniden bağlanıyor…'}
+  else if(o==='lock')$('#lock').classList.add('on')
+  else if(o&&o.startsWith('set:')){open('settings');pg(o.slice(4))}
+  else if(o==='sleep'){document.body.classList.add('off');$('#sub').textContent='Uykuda';$('#oh').textContent='Salon PC uyuyor';$('#op').textContent='Uyandırma paketi gönderebilirim, yaklaşık 10 saniye sürer.';$('#ob').textContent='Uyandır'}
+  else if(o==='off'){document.body.classList.add('off');$('#sub').textContent='Bağlantı yok'}
+  else if(o==='tv')$('#rseg [data-r=tv]').click();
+  else if(o==='skel'){$('.list.real').style.display='none';$('.list.sk').style.display=''}
+  else if(o==='onb')$('#onb').classList.add('on');
+  else if(o)open(o)};
+
+function hud(v){const h=$('#hud');h.querySelector('b').textContent=v;h.querySelector('.bar i').style.width=v+'%';h.classList.add('on');clearTimeout(hud.t);hud.t=setTimeout(()=>h.classList.remove('on'),1400)}
+$$('[data-drag]').forEach(el=>{const set=e=>{const r=el.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));el.querySelector('i').style.width=p*100+'%';const u=el.querySelector('u');if(u)u.style.left=p*100+'%';const v=Math.round(p*100);if(el.dataset.out)$(el.dataset.out).textContent=v;if('hud' in el.dataset)hud(v)};el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);set(e);el.onpointermove=set});el.addEventListener('pointerup',()=>el.onpointermove=null)});
+$$('.sw').forEach(x=>x.parentElement.onclick=()=>x.classList.toggle('on'));
+$$('.seg.g').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.t)theme(b.dataset.t)}));
+$$('#acs i').forEach(i=>i.onclick=()=>{$$('#acs i').forEach(x=>x.classList.toggle('on',x===i));document.documentElement.style.setProperty('--acc',i.style.background)});
+$$('#kseg button').forEach(b=>b.onclick=()=>{$$('#kseg button').forEach(x=>x.classList.toggle('on',x===b));$('#k-keys').style.display=b.dataset.k==='keys'?'':'none';$('#k-type').style.display=b.dataset.k==='type'?'':'none'});
+function pg(n){const st=$('#settings');$$('#settings .pg').forEach(p=>p.classList.toggle('on',p.dataset.pg===n));st.classList.toggle('sub',n!=='main');const p=$('#settings .pg.on');$('#stt').textContent=p.dataset.title||'Ayarlar'}
+$$('[data-go]').forEach(r=>r.onclick=()=>pg(r.dataset.go));$('#sback').onclick=()=>pg('main');
+$('#v-remote .play').onclick=e=>{const u=e.currentTarget.querySelector('use'),p=u.getAttribute('href')==='#i-pause';u.setAttribute('href',p?'#i-play':'#i-pause')};
+$('#lock').onclick=e=>e.currentTarget.classList.remove('on');
+$$('.sheet').forEach(sh=>{let y0=null;sh.querySelectorAll('.gr,.hd').forEach(h=>{h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;h.setPointerCapture(e.pointerId);sh.style.transition='none'});h.addEventListener('pointermove',e=>{if(y0!=null)sh.style.transform='translateY('+Math.max(0,e.clientY-y0)+'px)'});h.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;sh.style.transition='';sh.style.transform='';if(d>90)closeAll()})})});
+
+window.theme=t=>document.documentElement.dataset.theme=t;
+$$('#fseg button').forEach(b=>b.addEventListener('click',()=>{$('#f-up').style.display=b.dataset.f==='up'?'':'none';$('#f-down').style.display=b.dataset.f==='down'?'':'none'}));
+(()=>{let s='',x=7;const n=21,r=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(i<8&&j<8)||(i<8&&j>12)||(i>12&&j<8);if(!f&&r()>.52)s+=`<rect x="${j}" y="${i}" width="1" height="1"/>`}
+const fd=(a,b)=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++)if(i%6==0||j%6==0||(i>1&&i<5&&j>1&&j<5))s+=`<rect x="${a+j}" y="${b+i}" width="1" height="1"/>`};
+fd(0,0);fd(14,0);fd(0,14);$('#qr').innerHTML=`<svg viewBox="0 0 21 21" fill="#000" shape-rendering="crispEdges">${s}</svg>`})();
+</script>
+</body>
+</html>

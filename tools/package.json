@@ -9,7 +9,8 @@
     "ui": "node ui-test.mjs",
     "air": "node air-test.mjs",
     "test": "node air-test.mjs && node ui-test.mjs",
-    "rtc": "node rtc-test.mjs"
+    "rtc": "node rtc-test.mjs",
+    "shots": "node store-shots.mjs"
   },
   "dependencies": {
     "@peculiar/x509": "^2.1.0",
