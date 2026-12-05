@@ -106,7 +106,14 @@ function ago(at) {
   if (m < 1440) return tl('{n} sa önce', { n: Math.floor(m / 60) });
   return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
+function renderPcClip() {
+  const last = hist.find((h) => h.d === 'in');
+  $('pcClipText').textContent = last ? last.t : tl("Henüz alınmadı. Kopyala'ya basınca PC panosu alınır.");
+  $('pcClipText').classList.toggle('empty', !last);
+}
+$('pcClipCopy').onclick = () => clipFromPc();
 function renderHist() {
+  renderPcClip();
   $('clipHistBox').hidden = !hist.length;
   $('clipHist').replaceChildren(
     ...hist.map((h) => {
@@ -235,6 +242,35 @@ function onClipboardSet(m) {
 }
 
 // ============================================================ aktar: dosya gönderme
+// Son aktarılanlar: gönderilen son 5 dosyanın adı ve boyutu, yalnızca bu telefonda tutulur
+let recentFiles = [];
+try {
+  recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]').filter((f) => typeof f?.n === 'string').slice(0, 5);
+} catch {
+  // bozuk kayıt
+}
+function renderRecentFiles() {
+  $('recentFilesBox').hidden = !recentFiles.length;
+  $('recentFiles').replaceChildren(
+    ...recentFiles.map((f) => {
+      const li = document.createElement('li');
+      li.className = 'rf-row';
+      li.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span><b></b><small></small></span><svg class="ic rf-ok" aria-hidden="true"><use href="#i-check"/></svg>';
+      li.querySelector('b').textContent = f.n;
+      li.querySelector('small').textContent = `${fmtBytes(f.s)} · ${ago(f.at)}`;
+      return li;
+    }),
+  );
+}
+function addRecentFile(n, s) {
+  recentFiles = [{ n, s, at: Date.now() }, ...recentFiles].slice(0, 5);
+  try {
+    localStorage.setItem('recentFiles', JSON.stringify(recentFiles));
+  } catch {
+    // depolama kapalı
+  }
+  renderRecentFiles();
+}
 let uploadToken = null;
 let tokenAt = 0;
 const tokenWaiters = [];
@@ -292,6 +328,7 @@ function uploadOne(file, token) {
         li.classList.add('done');
         fill.style.width = '100%';
         state.textContent = tl('Kaydedildi: {name}', { name: r.name });
+        addRecentFile(r.name, file.size);
       } else {
         li.classList.add('fail');
         if (xhr.status === 401) uploadToken = null;
@@ -307,6 +344,7 @@ function uploadOne(file, token) {
     xhr.send(file);
   });
 }
+renderRecentFiles();
 $('filePick').addEventListener('change', async () => {
   const files = [...$('filePick').files];
   $('filePick').value = '';

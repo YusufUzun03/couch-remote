@@ -1091,3 +1091,15 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 #fileSheet #openUploads,#clipSheet #clipHistBox{margin-top:8px}
 .h1{text-align:left}
 #v-remote .tvapps{padding:5px 5px 4px}
+
+/* task13 share cards */
+.pcclip{flex-direction:row;align-items:center;gap:var(--space-3)}
+.pcclip-text{flex:1;min-width:0;font:var(--t-body);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:0}
+.pcclip-text.empty{color:var(--label-2);font:var(--t-sub)}
+.pcclip .pill{flex:none;height:38px;padding:0 16px}
+.rf-row{align-items:center!important}
+.rf-row>span{flex:1;min-width:0}
+.rf-row b{display:block;font:var(--t-row);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-row small{font:var(--t-caption);color:var(--label-2)}
+.rf-row .ic{width:22px;height:22px;color:var(--label-2);flex:none}
+.rf-row .rf-ok{color:var(--green)}
