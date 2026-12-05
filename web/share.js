@@ -23,7 +23,7 @@ function renderShotMonitors(count) {
   const box = $('shotMons');
   box.hidden = count < 2;
   if (count < 2) return;
-  const items = [[tl('Tümü'), null], ...Array.from({ length: count }, (_, i) => [String(i + 1), i])];
+  const items = [[tl('Tüm ekranlar'), null], ...Array.from({ length: count }, (_, i) => [tl('Ekran {n}', { n: i + 1 }), i])];
   box.replaceChildren(
     ...items.map(([label, idx]) => {
       const b = document.createElement('button');

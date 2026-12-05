@@ -245,6 +245,8 @@ const P = [
   [`Paylaş`, `Share`],
   [`Bitti`, `Done`],
   [`Ekran alınıyor…`, `Capturing screen…`],
+  [`Tüm ekranlar`, `All screens`],
+  [`Ekran {n}`, `Screen {n}`],
   [`Bilgisayar ekranı`, `Computer screen`],
   [`Yakınlaştırmak için görüntüye dokun. Korumalı videolar (ör. Netflix) siyah görünebilir.`, `Tap the image to zoom. Protected videos (e.g. Netflix) may appear black.`],
   [`Vazgeç`, `Cancel`],

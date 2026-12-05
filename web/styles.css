@@ -316,8 +316,8 @@ body.lefty #pad{margin:0 10px 0 0}
 #shotView{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;height:var(--vvh,100%);animation:viewIn .22s var(--ease) both}
 .shot-bar{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
 .shot-spacer{flex:1}
-.shot-bar .seg.mini{margin:0;width:auto;max-width:none}
-.shot-bar .seg.mini button{padding:0 12px}
+.shot-mons{margin:0 12px 8px}
+.shot-mons button{height:32px;font-size:13px}
 .shot-btn{height:34px;padding:0 14px;border-radius:17px;background:var(--gray);font-size:14px;font-weight:500;transition:var(--press)}
 .shot-btn.accent{background:var(--accent)}
 .shot-btn:disabled{opacity:.4}
@@ -515,7 +515,8 @@ body.bed #pad.pointing .air-ring{box-shadow:0 0 0 10px rgba(255,90,46,.1)}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
 .badge{--c:var(--accent);width:34px;height:34px;border-radius:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 82%,white),var(--c) 55%,color-mix(in srgb,var(--c) 80%,black))}
 .badge.gray{--c:#6d6d72}
-#shotOpen .badge{--c:#af52de}
+.share-tiles .share-tile.main .badge{background-color:var(--accent-fill);color:var(--on-accent)}
+.pcclip{margin-top:0}
 label[for="filePick"] .badge{--c:#ff9f0a}
 body.bed .badge{box-shadow:none;filter:saturate(.5) brightness(.8)}
 .row-btn{transition:background-color .15s var(--ease),transform .4s var(--spring)}

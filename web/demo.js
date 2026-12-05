@@ -161,7 +161,7 @@ export function startDemo() {
         sendWindows();
         break;
       case 'screenshot':
-        later({ type: 'screenshot', jpeg: screenJpeg(), w: 1280, h: 720, monitors: 1, monitor: 0 });
+        later({ type: 'screenshot', jpeg: screenJpeg(), w: 1280, h: 720, monitors: 2, monitor: 0 });
         break;
       case 'game-config':
         if (typeof m.on === 'boolean') gameOn = m.on;
