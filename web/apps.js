@@ -300,8 +300,8 @@ searchInput.addEventListener('input', () => {
 });
 
 // ============================================================ Açık pencereler (Alt+Tab'ın telefondaki hâli)
-let appsMode = 'start';
-try { appsMode = localStorage.getItem('appsMode') === 'windows' ? 'windows' : 'start'; } catch {}
+let appsMode = 'windows';
+try { appsMode = localStorage.getItem('appsMode') === 'start' ? 'start' : 'windows'; } catch {}
 let winData = [];
 let winTimer = 0;
 function requestWindows() {

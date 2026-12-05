@@ -2,6 +2,7 @@
 import { t as tl } from '/i18n.js';
 import { $, haptic, toast } from '/util.js';
 import { sendJson, connected, onMsg } from '/net.js';
+import { openSheet } from '/sheets.js';
 
 // ---- ekran görüntüsü
 let shotMonitor = null; // null = tüm ekranlar
@@ -56,6 +57,8 @@ export function onShot(m) {
   $('shotLoad').hidden = true;
   $('shotShare').disabled = false;
 }
+$('openClip').onclick = () => { haptic(); openSheet('clipSheet'); };
+$('openFile').onclick = () => { haptic(); openSheet('fileSheet'); };
 $('shotOpen').onclick = () => {
   haptic();
   $('shotView').hidden = false;

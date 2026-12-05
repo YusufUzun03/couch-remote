@@ -59,6 +59,8 @@ export function applySettings() {
   $('setHud').checked = settings.hud;
   $('setRtc').checked = settings.rtc;
   if (connected) (settings.rtc ? startRtc : stopRtc)();
+  $('sumLook').textContent = tl({ auto: 'Otomatik', dark: 'Koyu', light: 'Açık' }[settings.theme] || 'Otomatik');
+  $('sumKb').textContent = settings.kbLayout === 'us' ? 'English (US)' : tl('Türkçe Q');
   applyKbdMode(false);
   renderHud();
 }

@@ -3,6 +3,8 @@
 const TV_VIEWS = ['remote', 'pad', 'kbd'];
 const CAP_SCOPE = ['#v-remote', '.tv-sheet']; // TV controls live on the Kumanda view and in its sheets
 const T = { MOVE: 1, SCROLL: 2, STATE: 3, AIR: 4 };
+import { BRAND } from '/brand-icons.js';
+const TV_APP = { netflix: ['netflix', '#E50914'], youtube: ['youtube', '#FF0000'], prime: ['', '#00A8E1'], disney: ['', '#113CCF'], spotify: ['spotify', '#1DB954'] };
 const BRANDS = { lg: 'LG webOS', samsung: 'Samsung', android: 'Android TV' };
 
 const STATE = {
@@ -175,9 +177,17 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
       box.replaceChildren();
       for (const [label, id] of t.apps || []) {
         const b = document.createElement('button');
-        b.className = 'chip-btn';
+        b.className = 'tvapp';
         b.dataset.id = id;
-        b.textContent = tl(label);
+        const [key, color] = TV_APP[Object.keys(TV_APP).find((k) => label.toLowerCase().startsWith(k))] || ['', '#48484a'];
+        const ic = document.createElement('i');
+        ic.style.setProperty('--c', color);
+        if (BRAND[key]) ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${BRAND[key]}"/></svg>`;
+        else ic.textContent = label.trim().charAt(0).toUpperCase();
+        const sp = document.createElement('span');
+        sp.textContent = tl(label);
+        b.append(ic, sp);
+        pressFeedback(b);
         b.onclick = () => { haptic(); send({ op: 'launch', app: id }); };
         box.append(b);
       }
@@ -226,7 +236,7 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
   };
   $('tvSetup').onclick = () => openTvSheet();
   // Less frequent TV controls open in sheets so the remote screen stays short
-  for (const [btn, sheet] of [['tvInputsBtn', 'tvInputSheet'], ['tvTypeBtn', 'tvTypeSheet'], ['tvPadBtn', 'tvPadSheet'], ['tvAppsBtn', 'tvAppsSheet']]) {
+  for (const [btn, sheet] of [['tvInputsBtn', 'tvInputSheet'], ['tvTypeBtn', 'tvTypeSheet'], ['tvPadBtn', 'tvPadSheet']]) {
     pressFeedback($(btn));
     $(btn).onclick = () => openSheet(sheet);
   }

@@ -711,6 +711,10 @@ const P = [
   [`Ayar dosyası bu Windows kullanıcısına ait olmadığı için sıfırlandı ve güvenlik sertifikası yenilendi. Her telefonda eski CouchRemote profilini silip yeniden kurman gerekir. Daha önce parolalı yedek aldıysan Gelişmiş › Yedek ve kurtarma bölümünden geri yükle.`, `The settings file belonged to another Windows user, so it was reset and the security certificate was renewed. On every phone you need to delete the old CouchRemote profile and set up again. If you made a password-protected backup earlier, restore it from Advanced › Backup and recovery.`],
   [`Görev yöneticisi`, `Task Manager`],
   [`Alt+Tab`, `Alt+Tab`],
+  [`Dosya`, `File`],
+  [`Metin gönder / al`, `Send / get text`],
+  [`Foto, belge gönder`, `Send photos, documents`],
+  [`Dosya seç`, `Choose files`],
 ];
 
 export const EN = Object.fromEntries(P);

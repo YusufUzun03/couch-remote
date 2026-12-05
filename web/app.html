@@ -249,8 +249,8 @@
           <button class="t" data-tv="pause" aria-label="Duraklat"><svg class="ic"><use href="#i-pause"/></svg></button>
           <button class="t" data-tv="ff" aria-label="İleri sar"><svg class="ic"><use href="#i-ff"/></svg></button>
         </div>
+        <div class="tvapps-box" data-cap="apps"><div class="tvapps-cap">Uygulamalar</div><div class="tvapps" id="tvApps"></div></div>
         <div class="trio">
-          <button id="tvAppsBtn" data-cap="apps"><svg class="ic"><use href="#i-grid"/></svg><span>Uygulamalar</span></button>
           <button id="tvTypeBtn"><svg class="ic"><use href="#i-keyboard"/></svg><span>Yaz</span></button>
           <button id="tvPadBtn" data-cap="pointer"><svg class="ic"><use href="#i-touchpad"/></svg><span>İmleç</span></button>
           <button id="tvOff" aria-label="TV'yi kapat"><svg class="ic"><use href="#i-power"/></svg><span>Kapat</span></button>
@@ -271,6 +271,7 @@
 
   <!-- Uygulamalar -->
   <div class="view" id="v-apps" hidden>
+    <h1 class="h1">Uygulamalar</h1>
     <div class="seg" id="appsMode" role="group" aria-label="Uygulamalar görünümü"><button data-v="windows">Açık pencereler</button><button data-v="start">Başlat</button></div>
     <form id="searchForm" class="searchbar" action="#">
       <svg class="ic"><use href="#i-search"/></svg>
@@ -297,27 +298,15 @@
 
   <!-- Aktar: pano ve dosya -->
   <div class="view" id="v-share" hidden>
+    <h1 class="h1">Aktar</h1>
     <div class="share-tiles">
       <button class="share-tile main" id="shotOpen"><span class="badge"><svg class="ic"><use href="#i-photo"/></svg></span><span><b>Ekran görüntüsü al</b><small>PC ekranı telefonda açılır</small></span></button>
-      <label class="share-tile" for="filePick"><span class="badge"><svg class="ic"><use href="#i-upload"/></svg></span><span><b>Dosya gönder</b><small>Foto, belge</small></span></label>
-      <button class="share-tile" id="openUploads"><span class="badge gray"><svg class="ic"><use href="#i-folder"/></svg></span><span><b>Klasörü bilgisayarda aç</b><small>Gönderilenleri gör</small></span></button>
+      <button class="share-tile" id="openClip"><span class="badge gray"><svg class="ic"><use href="#i-clipboard"/></svg></span><span><b>Pano</b><small>Metin gönder / al</small></span></button>
+      <button class="share-tile" id="openFile"><span class="badge gray"><svg class="ic"><use href="#i-upload"/></svg></span><span><b>Dosya</b><small>Foto, belge gönder</small></span></button>
     </div>
-    <div class="section-title">Pano</div>
-    <div class="clip-card">
-      <div class="seg" id="clipDir" role="group" aria-label="Pano yönü"><button data-v="toPc">Telefon → PC</button><button data-v="toPhone">PC → Telefon</button></div>
-      <textarea id="clipText" rows="3" placeholder="Yaz veya yapıştır" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-      <button class="btn-primary" id="clipMain">PC panosuna gönder</button>
-      <button class="link-btn" id="clipTextPaste">Gönder ve yapıştır</button>
-    </div>
-    <div id="clipHistBox" hidden>
-      <div class="section-title hist-head"><span>Geçmiş</span><button class="link-btn" id="clipHistClear">Temizle</button></div>
-      <ul class="list" id="clipHist"></ul>
-    </div>
-    <input id="filePick" type="file" multiple hidden>
-    <ul class="list" id="uploads" hidden></ul>
   </div>
 
-  <!-- Klavye çekmecesi: touchpad'in altında açılır, touchpad görünür kalır -->
+<!-- Klavye çekmecesi: touchpad'in altında açılır, touchpad görünür kalır -->
   <div id="v-kbd" role="region" aria-label="Klavye" hidden>
     <div class="seg" id="kbdMode">
       <button data-v="keys">Tuşlar</button>
@@ -427,16 +416,34 @@
   <p class="hint-sm">Bilgisayarın varsayılan hoparlörü değişir. Ses yönlendirmesini başka bir program yönetiyorsa (ör. SteelSeries Sonar) o program seçimi geri alabilir.</p>
 </section>
 
+<section class="sheet" id="clipSheet" hidden>
+  <div class="grabber"></div>
+  <h3>Pano</h3>
+  <div class="clip-card">
+    <div class="seg" id="clipDir" role="group" aria-label="Pano yönü"><button data-v="toPc">Telefon → PC</button><button data-v="toPhone">PC → Telefon</button></div>
+    <textarea id="clipText" rows="3" placeholder="Yaz veya yapıştır" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <button class="btn-primary" id="clipMain">PC panosuna gönder</button>
+    <button class="link-btn" id="clipTextPaste">Gönder ve yapıştır</button>
+  </div>
+  <div id="clipHistBox" hidden>
+    <div class="section-title hist-head"><span>Geçmiş</span><button class="link-btn" id="clipHistClear">Temizle</button></div>
+    <ul class="list" id="clipHist"></ul>
+  </div>
+</section>
+
+<section class="sheet" id="fileSheet" hidden>
+  <div class="grabber"></div>
+  <h3>Dosya gönder</h3>
+  <label class="btn-primary file-pick" for="filePick">Dosya seç</label>
+  <input id="filePick" type="file" multiple hidden>
+  <ul class="list" id="uploads" hidden></ul>
+  <button class="link-btn" id="openUploads">Klasörü bilgisayarda aç</button>
+</section>
+
 <section class="sheet tv-sheet" id="tvInputSheet" hidden>
   <div class="grabber"></div>
   <h3>Girişler</h3>
   <div class="chips wrap" id="tvInputs"></div>
-</section>
-
-<section class="sheet tv-sheet" id="tvAppsSheet" hidden>
-  <div class="grabber"></div>
-  <h3>Uygulamalar</h3>
-  <div class="chips wrap" id="tvApps" data-cap="apps"></div>
 </section>
 
 <section class="sheet tv-sheet" id="tvTypeSheet" hidden>
@@ -552,21 +559,21 @@
   <div class="st-head"><button class="st-back" id="setBack" hidden aria-label="Geri"><svg class="ic sm st-back-ic"><use href="#i-chevron"/></svg><span>Ayarlar</span></button><h3 id="setTitle">Ayarlar</h3></div>
   <div class="st-page" data-page="root">
     <div class="card-list settings">
-      <button class="set-row link" data-go="look"><span>Görünüm</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-      <button class="set-row link" data-go="pad"><span>Touchpad</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-      <button class="set-row link" data-go="kb"><span>Klavye</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-      <button class="set-row link" data-go="conn"><span>Bağlantı</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-      <button class="set-row link" data-go="tv"><span>TV</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="look"><i class="sq" style="--c:#bf5af2"><svg class="ic"><use href="#i-moon"/></svg></i><span>Görünüm</span><em class="val" id="sumLook"></em><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="pad"><i class="sq" style="--c:#0a84ff"><svg class="ic"><use href="#i-touchpad"/></svg></i><span>Touchpad</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="kb"><i class="sq" style="--c:#8e8e93"><svg class="ic"><use href="#i-keyboard"/></svg></i><span>Klavye</span><em class="val" id="sumKb"></em><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="conn"><i class="sq" style="--c:#30d158"><svg class="ic"><use href="#i-gauge"/></svg></i><span>Bağlantı</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="tv"><i class="sq" style="--c:#5e5ce6"><svg class="ic"><use href="#i-tv"/></svg></i><span>TV</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
     <div class="card-list settings">
-      <button class="set-row link" id="openPower"><span>Güç ve sahneler<small>Uyut, kilitle, uyku zamanlayıcısı, film modu</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
-      <button class="set-row link" id="openSiri"><span>Siri ve Kestirmeler<small>"Hey Siri, TV modunu aç", Eylem Düğmesi, Kontrol Merkezi</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" id="openPower"><i class="sq" style="--c:#ff453a"><svg class="ic"><use href="#i-power"/></svg></i><span>Güç ve sahneler<small>Uyut, kilitle, uyku zamanlayıcısı, film modu</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" id="openSiri"><i class="sq" style="--c:#ff375f"><svg class="ic"><use href="#i-share"/></svg></i><span>Siri ve Kestirmeler<small>"Hey Siri, TV modunu aç", Eylem Düğmesi, Kontrol Merkezi</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
     <div class="card-list settings">
-      <button class="set-row link" data-go="about"><span>Hakkında</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="about"><i class="sq" style="--c:#8e8e93"><svg class="ic"><use href="#i-gear"/></svg></i><span>Hakkında</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
     <div class="card-list settings" id="demoEnd" hidden>
-      <button class="set-row link" id="demoExit"><span>Demoyu bitir<small>Eşleşme ekranına döner</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" id="demoExit"><i class="sq" style="--c:#ff9f0a"><svg class="ic"><use href="#i-back"/></svg></i><span>Demoyu bitir<small>Eşleşme ekranına döner</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
   </div>
   <div class="st-page" data-page="look" data-title="Görünüm" hidden>
