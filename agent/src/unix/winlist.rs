@@ -40,7 +40,7 @@ fn list_mac() -> Vec<Win> {
         .unwrap_or_default()
         .lines()
         .filter_map(|l| {
-            let mut f = l.splitn(3, '	');
+            let mut f = l.splitn(3, '\t');
             let id: u64 = f.next()?.trim().parse().ok()?;
             let (app, title) = (f.next()?.to_string(), f.next().unwrap_or("").trim().to_string());
             (id != me && !title.is_empty()).then(|| Win { id: id as isize, app, title: title.chars().take(160).collect(), active: Some(id) == active, minimized: false })
