@@ -5,6 +5,16 @@
 const P = [
   // ---------------------------------------------------------------- rehber, PIN, durum
   [`Güncellendi: yeniden açınca geçerli olur`, `Updated: applies next time you open it`],
+  // demo mode (demo.js)
+  [`Demo modunu dene`, `Try demo mode`],
+  [`Demo`, `Demo`],
+  [`Demoyu bitir<small>Eşleşme ekranına döner</small>`, `End demo<small>Returns to the pairing screen</small>`],
+  [`Demoyu bitir`, `End demo`],
+  [`Eşleşme ekranına döner`, `Returns to the pairing screen`],
+  [`Demo modunda dosya gönderilmez`, `Files are not sent in demo mode`],
+  [`Oynat / duraklat`, `Play / pause`],
+  [`Ses seviyesini ayarla`, `Set the volume`],
+  [`Bilgisayarı kilitle`, `Lock the computer`],
   [`Yapımcı: <b>WOOP WOOP</b>`, `Made by <b>WOOP WOOP</b>`],
   [`Yükleyeceğin profilin adında bu kod yazmalı. <b>Farklıysa yükleme:</b> yanlış bilgisayara bağlanıyor olabilirsin. Kod, bilgisayardaki sayfada da aynı görünür.`, `The profile you install must have this code in its name. <b>If it differs, don't install it:</b> you may be connecting to the wrong computer. The same code is shown on the computer's page.`],
   [`Profil indirilmiyor ya da görünmüyor`, `The profile won't download or doesn't show up`],

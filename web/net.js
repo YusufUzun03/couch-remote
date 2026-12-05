@@ -164,6 +164,10 @@ export const T = { MOVE: 1, SCROLL: 2, STATE: 3, AIR: 4, PING: 0x10, PONG: 0x11,
 // Server events: type → handler. The 'ok' handler runs inside the core connect step, where the apps refresh used to be
 const handlers = new Map();
 export const onMsg = (type, fn) => handlers.set(type, fn);
+// Demo mode (demo.js): a local fake PC answers sendJson and feeds events through emit; no socket is ever opened
+let demo = null;
+export const setDemo = (fn) => (demo = fn);
+export const emit = (m) => handlers.get(m.type)?.(m);
 
 export let tvUi = null; // set by app.js once tv.js is loaded
 export const setTvUi = (ui) => (tvUi = ui);
@@ -191,7 +195,7 @@ $('connRetry').onclick = () => {
 
 export function connect() {
   clearTimeout(retryTimer);
-  if (ws && ws.readyState <= 1) return;
+  if (demo || (ws && ws.readyState <= 1)) return;
   setConn('', tl('Bağlanıyor…'));
   ws = new WebSocket(`wss://${location.host}/ws`);
   ws.binaryType = 'arraybuffer';
@@ -460,6 +464,7 @@ $('retryBtn').onclick = () => {
 export function sendJson(obj) {
   if (window.__preview) (window.__sent ??= []).push(obj); // önizlemede gönderilecekler incelenebilsin
   if (obj.type !== 'tv' && tvUi && tvUi.json(obj)) return true; // hedef TV ise klavye TV'ye yazar
+  if (demo) return demo(obj);
   if (!connected) return false;
   ws.send(JSON.stringify(obj));
   lastSend = performance.now();

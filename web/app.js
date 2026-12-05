@@ -7,7 +7,8 @@
 //   remote: PC remote, media, volume, mixer     apps: launcher and open windows
 //   share: screenshot, clipboard, file upload   power: power menu and sleep timer
 //   settings: settings, troubleshooter, first-run tour, Siri shortcuts
-// Loaded on first need: tv.js (TV remote and device picker, see loadTv), tour.js + mascot.js (startTour), air.js (setAirMode).
+// Loaded on first need: tv.js (TV remote and device picker, see loadTv), tour.js + mascot.js (startTour), air.js (setAirMode),
+// demo.js (demo mode from the pairing screen).
 // Globals: only window.__preview on /preview (design preview hooks; sent messages collect in __sent and __sentInput).
 import { ready, translateDom, t as tl } from '/i18n.js';
 
@@ -60,6 +61,8 @@ ready
     }
 
     settings.applySettings();
+    // Pairing screen: demo mode (demo.js) for App Review, no PC needed
+    $('demoBtn').onclick = () => import('/demo.js').then((d) => d.startDemo()).catch((e) => console.warn(`demo.js: ${e}`));
     // Yönetim sayfasındaki tasarım önizlemesi (sadece PC'de, /preview) için ekranlara erişim
     if (location.pathname === '/preview') {
       window.__preview = {

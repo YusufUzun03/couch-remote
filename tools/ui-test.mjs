@@ -193,6 +193,39 @@ for (const [label, dev] of [['iPhone SE', devices['iPhone SE']], ['iPhone 15 Pro
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- demo modu (App Review: PC olmadan)
+{
+  // Gerçek eşleşme ekranı: /app.html ana ekran uygulaması gibi açılır (iOS kabuğu da navigator.standalone'u true yapar)
+  const ctx = await browser.newContext({ ...devices['iPhone 15 Pro Max'], locale: 'tr-TR', serviceWorkers: 'block' });
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+  const page = await newPage(ctx);
+  const sockets = [];
+  page.on('websocket', (ws) => sockets.push(ws.url()));
+  await page.goto(BASE + '/app.html');
+  await page.waitForSelector('#pin:not([hidden]) #demoBtn', { timeout: 5000 }).catch(() => {});
+  const entry = await page.evaluate(() => !!document.getElementById('demoBtn')?.offsetParent);
+  check('Demo: eşleşme ekranında "Demo modunu dene" görünüyor', entry);
+  await page.evaluate(() => localStorage.setItem('tourDone', '1'));
+  await page.click('#demoBtn');
+  await page.waitForSelector('#main:not([hidden])', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  const r = {};
+  r.conn = await page.evaluate(() => document.getElementById('conn').textContent);
+  await page.evaluate(() => document.querySelector('#tabs button[data-view="remote"]').click());
+  await page.waitForTimeout(300);
+  r.np = await page.evaluate(() => document.getElementById('npTitle').textContent);
+  await page.evaluate(() => document.querySelector('#tabs button[data-view="apps"]').click());
+  await page.waitForTimeout(300);
+  r.tiles = await page.evaluate(() => document.querySelectorAll('#tiles .tile').length);
+  r.tv = await page.evaluate(() => document.getElementById('sceneMovie')?.hidden === false);
+  r.exit = await page.evaluate(() => !document.getElementById('demoEnd').hidden);
+  r.saved = await page.evaluate(() => ({ identity: localStorage.getItem('identity'), target: localStorage.getItem('target') }));
+  check('Demo: ana ekran açılıyor, üst çubukta "Demo", kumanda ve uygulamalar dolu, TV listede, çıkış satırı var', r.conn === 'Demo' && r.np === 'Ocean Drive' && r.tiles > 0 && r.tv && r.exit, JSON.stringify(r));
+  check('Demo: bağlantı açılmıyor, anahtar ve hedef kaydedilmiyor', sockets.length === 0 && !r.saved.identity && !r.saved.target, sockets.join(','));
+  check('Demo: hata yok', page.errors.filter((e) => !/\.png/.test(e)).length === 0, page.errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- kurulum sihirbazı ve yönetim sayfası
 for (const [label, ua] of [['iOS', undefined], ['Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36']]) {
   const ctx = await browser.newContext({ ...devices['iPhone 15 Pro Max'], ...(ua ? { userAgent: ua } : {}), locale: 'tr-TR' });
