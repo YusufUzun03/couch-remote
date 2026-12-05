@@ -5,16 +5,102 @@ use serde_json::{json, Value};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use windows::core::w;
-use windows::Win32::Foundation::{CloseHandle, HANDLE, LPARAM, LUID, WPARAM};
-use windows::Win32::Security::{
-    AdjustTokenPrivileges, LookupPrivilegeValueW, LUID_AND_ATTRIBUTES, SE_PRIVILEGE_ENABLED, TOKEN_ADJUST_PRIVILEGES,
-    TOKEN_PRIVILEGES, TOKEN_QUERY,
-};
-use windows::Win32::System::Power::SetSuspendState;
-use windows::Win32::System::Shutdown::LockWorkStation;
-use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
-use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, HWND_BROADCAST, SC_MONITORPOWER, WM_SYSCOMMAND};
+#[cfg(windows)]
+mod os {
+    use windows::core::w;
+    use windows::Win32::Foundation::{CloseHandle, HANDLE, LPARAM, LUID, WPARAM};
+    use windows::Win32::Security::{
+        AdjustTokenPrivileges, LookupPrivilegeValueW, LUID_AND_ATTRIBUTES, SE_PRIVILEGE_ENABLED, TOKEN_ADJUST_PRIVILEGES,
+        TOKEN_PRIVILEGES, TOKEN_QUERY,
+    };
+    use windows::Win32::System::Power::SetSuspendState;
+    use windows::Win32::System::Shutdown::LockWorkStation;
+    use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+    use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, HWND_BROADCAST, SC_MONITORPOWER, WM_SYSCOMMAND};
+    pub fn lock() {
+        unsafe {
+            let _ = LockWorkStation();
+        }
+    }
+
+    /// Ekranı kapatır; fare/klavye hareketi (touchpad dahil) geri açar
+    pub fn screen_off() {
+        unsafe {
+            let _ = PostMessageW(Some(HWND_BROADCAST), WM_SYSCOMMAND, WPARAM(SC_MONITORPOWER as usize), LPARAM(2));
+        }
+    }
+
+    /// Uyku için SE_SHUTDOWN ayrıcalığı işlem jetonunda etkinleştirilmelidir
+    fn enable_shutdown_privilege() -> windows::core::Result<()> {
+        unsafe {
+            let mut token = HANDLE::default();
+            OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token)?;
+            let mut luid = LUID::default();
+            let r = LookupPrivilegeValueW(None, w!("SeShutdownPrivilege"), &mut luid).and_then(|_| {
+                let tp = TOKEN_PRIVILEGES { PrivilegeCount: 1, Privileges: [LUID_AND_ATTRIBUTES { Luid: luid, Attributes: SE_PRIVILEGE_ENABLED }] };
+                AdjustTokenPrivileges(token, false, Some(&tp), 0, None, None)
+            });
+            let _ = CloseHandle(token);
+            r
+        }
+    }
+
+    pub fn sleep() {
+        let _ = enable_shutdown_privilege();
+        // Hazırda bekletme değil uyku (hibernate=false); uyandırma olaylarına izin ver
+        let ok = unsafe { SetSuspendState(false, false, false) };
+        log!("Uyku {}", if ok { "başlatıldı" } else { "başarısız" });
+    }
+
+    pub fn shutdown(restart: bool) {
+        log!("{}", if restart { "Yeniden başlatılıyor" } else { "Kapatılıyor" });
+        let _ = std::process::Command::new("shutdown").args([if restart { "/r" } else { "/s" }, "/t", "0"]).spawn();
+    }
+}
+#[cfg(windows)]
+pub use os::{lock, screen_off, shutdown, sleep};
+#[cfg(not(windows))]
+mod os {
+    use std::process::Command;
+
+    fn run(cmd: &str, args: &[&str]) -> bool {
+        Command::new(cmd).args(args).status().is_ok_and(|s| s.success())
+    }
+
+    pub fn lock() {
+        if cfg!(target_os = "macos") {
+            run("pmset", &["displaysleepnow"]); // shortcut: ekran kilidi "uyandırınca şifre iste" ayarına bağlı
+        } else {
+            run("loginctl", &["lock-session"]);
+        }
+    }
+
+    /// Ekranı kapatır; fare/klavye hareketi geri açar
+    pub fn screen_off() {
+        if cfg!(target_os = "macos") {
+            run("pmset", &["displaysleepnow"]);
+        } else {
+            run("xset", &["dpms", "force", "off"]);
+        }
+    }
+
+    pub fn sleep() {
+        let ok = if cfg!(target_os = "macos") { run("pmset", &["sleepnow"]) } else { run("systemctl", &["suspend"]) };
+        log!("Uyku {}", if ok { "başlatıldı" } else { "başarısız" });
+    }
+
+    pub fn shutdown(restart: bool) {
+        log!("{}", if restart { "Yeniden başlatılıyor" } else { "Kapatılıyor" });
+        if cfg!(target_os = "macos") {
+            run("osascript", &["-e", if restart { "tell app \"System Events\" to restart" } else { "tell app \"System Events\" to shut down" }]);
+        } else {
+            run("systemctl", &[if restart { "reboot" } else { "poweroff" }]);
+        }
+    }
+}
+#[cfg(not(windows))]
+pub use os::{lock, screen_off, shutdown, sleep};
+
 
 use crate::app::App;
 use crate::audio::AudioCmd;
@@ -50,45 +136,6 @@ impl Action {
 
 // ------------------------------------------------------------------ anlık işlemler
 
-pub fn lock() {
-    unsafe {
-        let _ = LockWorkStation();
-    }
-}
-
-/// Ekranı kapatır; fare/klavye hareketi (touchpad dahil) geri açar
-pub fn screen_off() {
-    unsafe {
-        let _ = PostMessageW(Some(HWND_BROADCAST), WM_SYSCOMMAND, WPARAM(SC_MONITORPOWER as usize), LPARAM(2));
-    }
-}
-
-/// Uyku için SE_SHUTDOWN ayrıcalığı işlem jetonunda etkinleştirilmelidir
-fn enable_shutdown_privilege() -> windows::core::Result<()> {
-    unsafe {
-        let mut token = HANDLE::default();
-        OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token)?;
-        let mut luid = LUID::default();
-        let r = LookupPrivilegeValueW(None, w!("SeShutdownPrivilege"), &mut luid).and_then(|_| {
-            let tp = TOKEN_PRIVILEGES { PrivilegeCount: 1, Privileges: [LUID_AND_ATTRIBUTES { Luid: luid, Attributes: SE_PRIVILEGE_ENABLED }] };
-            AdjustTokenPrivileges(token, false, Some(&tp), 0, None, None)
-        });
-        let _ = CloseHandle(token);
-        r
-    }
-}
-
-pub fn sleep() {
-    let _ = enable_shutdown_privilege();
-    // Hazırda bekletme değil uyku (hibernate=false); uyandırma olaylarına izin ver
-    let ok = unsafe { SetSuspendState(false, false, false) };
-    log!("Uyku {}", if ok { "başlatıldı" } else { "başarısız" });
-}
-
-pub fn shutdown(restart: bool) {
-    log!("{}", if restart { "Yeniden başlatılıyor" } else { "Kapatılıyor" });
-    let _ = std::process::Command::new("shutdown").args([if restart { "/r" } else { "/s" }, "/t", "0"]).spawn();
-}
 
 // ------------------------------------------------------------------ uyku zamanlayıcısı
 

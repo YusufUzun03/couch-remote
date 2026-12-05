@@ -51,8 +51,23 @@ pub fn data_dir() -> PathBuf {
     if let Some(d) = std::env::var_os("COUCH_DATA_DIR") {
         return PathBuf::from(d);
     }
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    base.join("CouchRemote")
+    #[cfg(windows)]
+    {
+        let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+        base.join("CouchRemote")
+    }
+    #[cfg(not(windows))]
+    unix_data_base().join("CouchRemote")
+}
+
+/// Linux: $XDG_DATA_HOME veya ~/.local/share; macOS: ~/Library/Application Support
+#[cfg(not(windows))]
+fn unix_data_base() -> PathBuf {
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+    if cfg!(target_os = "macos") {
+        return home.join("Library/Application Support");
+    }
+    std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".local/share"))
 }
 
 /// Otomatik yedekler: ayar dosyası silinir/bozulursa en yenisinden kurtarılır (aynı Windows kullanıcısı için geçerli).
@@ -61,7 +76,10 @@ pub fn backup_dir() -> PathBuf {
     if std::env::var_os("COUCH_DATA_DIR").is_some() {
         return data_dir().join("backup");
     }
+    #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+    #[cfg(not(windows))]
+    let base = unix_data_base();
     base.join("CouchRemote").join("backup")
 }
 

@@ -194,7 +194,7 @@ pub async fn handle(mut socket: WebSocket, app: Arc<App>, peer: std::net::IpAddr
                             let host = d.origin.trim_start_matches("https://").split(':').next().unwrap_or("").to_string();
                             device = Some(d);
                             // Telefonda "Bağlı · MASAÜSTÜ-PC" gibi tanıdık ad görünsün
-                            let name = std::env::var("COMPUTERNAME").unwrap_or_default();
+                            let name = std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).unwrap_or_default();
                             let ok = json!({ "type": "ok", "host": host, "name": name }).to_string();
                             if socket.send(Message::Text(ok.into())).await.is_err() { break; }
                             // Yeni bağlanan telefona son durumları (medya + kapak, ses, zamanlayıcı, öndeki uygulama) hemen gönder

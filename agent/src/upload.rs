@@ -38,6 +38,14 @@ impl Drop for UploadSlot {
 }
 
 /// Dosyanın bulunacağı diskteki boş alan (bayt); okunamazsa None
+#[cfg(not(windows))]
+fn free_space(dir: &std::path::Path) -> Option<u64> {
+    let out = std::process::Command::new("df").args(["-Pk"]).arg(dir).output().ok()?;
+    let kb: u64 = String::from_utf8_lossy(&out.stdout).lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()?;
+    Some(kb * 1024)
+}
+
+#[cfg(windows)]
 fn free_space(dir: &std::path::Path) -> Option<u64> {
     use windows::core::HSTRING;
     use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
@@ -47,12 +55,21 @@ fn free_space(dir: &std::path::Path) -> Option<u64> {
 }
 
 /// Mark-of-the-Web: telefondan gelen dosya "internetten indirilmiş" sayılır; Windows çalıştırılabilir dosyalarda uyarır (SmartScreen)
+#[cfg(windows)]
 fn mark_of_the_web(path: &std::path::Path) {
     let _ = std::fs::write(format!("{}:Zone.Identifier", path.display()), "[ZoneTransfer]\r\nZoneId=3\r\n");
 }
+#[cfg(not(windows))]
+fn mark_of_the_web(_path: &std::path::Path) {}
 const TOKEN_TTL: Duration = Duration::from_secs(10 * 60);
 
 /// Windows'un bildiği gerçek İndirilenler klasörü (OneDrive'a / başka diske taşınmış olabilir — H6)
+#[cfg(not(windows))]
+pub fn uploads_dir() -> PathBuf {
+    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(".")).join("Downloads").join("CouchRemote")
+}
+
+#[cfg(windows)]
 pub fn uploads_dir() -> PathBuf {
     use windows::Win32::System::Com::CoTaskMemFree;
     use windows::Win32::UI::Shell::{SHGetKnownFolderPath, FOLDERID_Downloads, KNOWN_FOLDER_FLAG};

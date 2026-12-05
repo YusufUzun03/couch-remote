@@ -17,37 +17,66 @@ macro_rules! log {
 }
 
 mod app;
+#[cfg_attr(windows, path = "audio.rs")]
+#[cfg_attr(not(windows), path = "unix/audio.rs")]
 mod audio;
 mod backup;
+#[cfg_attr(windows, path = "clipboard.rs")]
+#[cfg_attr(not(windows), path = "unix/clipboard.rs")]
 mod clipboard;
+#[cfg_attr(windows, path = "context.rs")]
+#[cfg_attr(not(windows), path = "unix/context.rs")]
 mod context;
 mod events;
 mod assets;
 mod certs;
+#[cfg_attr(windows, path = "dpapi.rs")]
+#[cfg_attr(not(windows), path = "unix/dpapi.rs")]
 mod dpapi;
 mod i18n;
 mod icons;
+#[cfg_attr(windows, path = "input.rs")]
+#[cfg_attr(not(windows), path = "unix/input.rs")]
 mod input;
+mod catalog;
+mod keys;
+#[cfg(not(windows))]
+#[path = "unix/util.rs"]
+mod util;
+#[cfg_attr(windows, path = "launcher.rs")]
+#[cfg_attr(not(windows), path = "unix/launcher.rs")]
 mod launcher;
 mod logging;
 mod maintenance;
 mod mdns;
 mod net;
+#[cfg_attr(windows, path = "notify.rs")]
+#[cfg_attr(not(windows), path = "unix/notify.rs")]
 mod notify;
+#[cfg_attr(windows, path = "media.rs")]
+#[cfg_attr(not(windows), path = "unix/media.rs")]
 mod media;
 mod pairing;
+#[cfg_attr(windows, path = "screenshot.rs")]
+#[cfg_attr(not(windows), path = "unix/screenshot.rs")]
 mod screenshot;
 mod power;
 mod rtc;
 mod state;
 mod stats;
 mod sync;
+#[cfg_attr(windows, path = "system.rs")]
+#[cfg_attr(not(windows), path = "unix/system.rs")]
 mod system;
 mod tls;
+#[cfg_attr(windows, path = "tray.rs")]
+#[cfg_attr(not(windows), path = "unix/tray.rs")]
 mod tray;
 mod tv;
 mod upload;
 mod web;
+#[cfg_attr(windows, path = "winlist.rs")]
+#[cfg_attr(not(windows), path = "unix/winlist.rs")]
 mod winlist;
 mod ws;
 
@@ -155,6 +184,7 @@ async fn run(background: bool) -> anyhow::Result<()> {
     let HTTPS_PORT = crate::https_port();
     const VERSION: &str = env!("CARGO_PKG_VERSION");
     // Türkçe karakterler konsolda doğru görünsün (geliştirme derlemesi)
+    #[cfg(windows)]
     unsafe {
         let _ = windows::Win32::System::Console::SetConsoleOutputCP(65001);
     }

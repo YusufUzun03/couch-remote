@@ -277,7 +277,31 @@ fn parse_arp(text: &str) -> Vec<(Ipv4Addr, String)> {
         .collect()
 }
 
+/// Linux: /proc/net/arp; macOS: `arp -an` ("? (192.168.1.5) at aa:bb:cc:dd:ee:ff on en0 ..."). MAC küçük harf, ':' ayraçlı
+#[cfg(not(windows))]
+fn arp_table() -> Vec<(Ipv4Addr, String)> {
+    let valid = |m: &str| m.len() == 17 && m.matches(':').count() == 5 && m != "00:00:00:00:00:00";
+    if let Ok(text) = std::fs::read_to_string("/proc/net/arp") {
+        // IP address, HW type, Flags, HW address, Mask, Device
+        return text.lines().skip(1).filter_map(|l| {
+            let w: Vec<&str> = l.split_whitespace().collect();
+            let (ip, mac) = (w.first()?.parse().ok()?, w.get(3)?.to_lowercase());
+            valid(&mac).then_some((ip, mac))
+        }).collect();
+    }
+    let out = std::process::Command::new("arp").arg("-an").output();
+    let text = out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    text.lines().filter_map(|l| {
+        let mut w = l.split_whitespace();
+        let ip = w.nth(1)?.trim_matches(|c| c == '(' || c == ')').parse().ok()?;
+        // macOS baştaki sıfırları atar ("a:b:c:..."): 2 haneye tamamla
+        let mac = w.nth(1)?.split(':').map(|p| format!("{p:0>2}")).collect::<Vec<_>>().join(":").to_lowercase();
+        valid(&mac).then_some((ip, mac))
+    }).collect()
+}
+
 /// ARP tablosu (TV aynı ağda ve yakın zamanda konuşulmuş olmalı). Windows'un kendi arp.exe'si tam yolla çağrılır
+#[cfg(windows)]
 fn arp_table() -> Vec<(Ipv4Addr, String)> {
     use std::os::windows::process::CommandExt;
     let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into());
