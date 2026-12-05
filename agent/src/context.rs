@@ -74,8 +74,14 @@ pub fn start(events: Arc<Events>) {
     std::thread::Builder::new()
         .name("ondeki-uygulama".into())
         .spawn(move || {
-            let mut last = ("", false);
+            let mut last = ("", false, Vec::new());
+            let mut tick = 0u32;
+            let mut games: Vec<&'static str> = Vec::new();
             loop {
+                if tick.is_multiple_of(3) {
+                    games = crate::game::running();
+                }
+                tick = tick.wrapping_add(1);
                 let hwnd = unsafe { GetForegroundWindow() };
                 let p = if hwnd.is_invalid() { "none" } else { window_profile(hwnd) };
                 if p != "none" {
@@ -83,9 +89,9 @@ pub fn start(events: Arc<Events>) {
                 }
                 // Tam ekran durumu telefondaki "Tam ekran" düğmesinin etiketini belirler
                 let fullscreen = p != "none" && foreground_fullscreen();
-                if (p, fullscreen) != last {
-                    last = (p, fullscreen);
-                    events.publish("context", json!({ "profile": p, "fullscreen": fullscreen }));
+                if (p, fullscreen, games.clone()) != last {
+                    last = (p, fullscreen, games.clone());
+                    events.publish("context", json!({ "profile": p, "fullscreen": fullscreen, "games": games }));
                 }
                 std::thread::sleep(Duration::from_millis(700));
             }

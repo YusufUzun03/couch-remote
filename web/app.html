@@ -225,6 +225,10 @@
         <div class="ctx-title" id="ctxTitle" hidden></div>
         <div class="ctx-row" id="ctxBtns"></div>
       </div>
+      <div id="gameBox">
+        <div class="section-title">Oyun maç kabulü</div>
+        <div class="card-list" id="gameList"></div>
+      </div>
     </div>
 
     <!-- LG TV kumandası (PC aracı olarak çalışır) -->
@@ -440,6 +444,22 @@
   <h3>Ses çıkışı</h3>
   <div class="card-list settings" id="outList"></div>
   <p class="hint-sm">Bilgisayarın varsayılan hoparlörü değişir. Ses yönlendirmesini başka bir program yönetiyorsa (ör. SteelSeries Sonar) o program seçimi geri alabilir.</p>
+</section>
+
+<section class="sheet" id="gameSheet" hidden>
+  <div class="grabber"></div>
+  <h3 id="gameName">Oyun</h3>
+  <div id="gameMain" class="game-pane">
+    <button class="btn-primary" id="gameAccept">Maçı kabul et</button>
+    <button class="link-btn" id="gameSetup">Kabul butonunu ayarla</button>
+    <p class="hint-sm" id="gameHint"></p>
+  </div>
+  <div id="gameCal" class="game-pane" hidden>
+    <p class="hint-sm" id="gameCalHint">Oyunda maç bulununca bu ekranı aç, kabul butonuna dokun.</p>
+    <div class="game-shot" id="gameShotBox"><img id="gameImg" alt="Oyun penceresi" hidden><i id="gameMark" hidden></i></div>
+    <button class="btn-primary" id="gameSave" disabled>Kaydet</button>
+    <button class="link-btn" id="gameRefresh">Görüntüyü yenile</button>
+  </div>
 </section>
 
 <section class="sheet" id="clipSheet" hidden>

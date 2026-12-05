@@ -27,6 +27,9 @@ mod clipboard;
 #[cfg_attr(windows, path = "context.rs")]
 #[cfg_attr(not(windows), path = "unix/context.rs")]
 mod context;
+#[cfg_attr(windows, path = "game.rs")]
+#[cfg_attr(not(windows), path = "unix/game.rs")]
+mod game;
 mod events;
 mod assets;
 mod certs;

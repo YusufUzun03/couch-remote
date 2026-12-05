@@ -4,6 +4,7 @@ import { $, haptic, toast, pressFeedback, settings, views, bindClickpad } from '
 import { sendJson, onMsg } from '/net.js';
 import { showView, onViewChange } from '/nav.js';
 import { openSheet, closeSheets } from '/sheets.js';
+import { onGames } from '/game.js';
 
 for (const el of document.querySelectorAll('[data-key]')) {
   pressFeedback(el);
@@ -366,6 +367,7 @@ let contextSeen = false;
 export function onContext(m) {
   const profile = m.profile ?? 'none';
   const fullscreen = !!m.fullscreen;
+  onGames(m.games || []);
   const first = !contextSeen;
   contextSeen = true;
   if (fullscreen !== currentFullscreen) {

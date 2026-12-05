@@ -356,7 +356,7 @@ impl Bucket {
 
 /// Komutun göreli maliyeti (JSON'u çözmeden metinden tahmin edilir; istemci kompakt JSON gönderir)
 fn command_cost(text: &str) -> f64 {
-    for (needle, cost) in [("\"screenshot\"", 40.0), ("\"windows\"", 8.0), ("\"window\"", 5.0), ("\"apps\"", 10.0), ("\"power\"", 10.0), ("\"launch\"", 6.0), ("\"search\"", 6.0), ("\"clipboard-get\"", 6.0), ("\"game-art\"", 3.0)] {
+    for (needle, cost) in [("\"screenshot\"", 40.0), ("\"windows\"", 8.0), ("\"window\"", 5.0), ("\"apps\"", 10.0), ("\"power\"", 10.0), ("\"launch\"", 6.0), ("\"search\"", 6.0), ("\"clipboard-get\"", 6.0), ("\"game-art\"", 3.0), ("\"game-shot\"", 30.0), ("\"game-accept\"", 4.0)] {
         if text.contains(needle) {
             return cost;
         }
@@ -472,6 +472,25 @@ fn command(app: &Arc<App>, device_id: &str, text: &str) -> Option<String> {
                     json!({ "type": "screenshot", "jpeg": B64.encode(&s.jpeg), "w": s.width, "h": s.height, "monitors": count, "monitor": monitor })
                 }
                 None => json!({ "type": "screenshot", "error": "Ekran yakalanamadı", "monitors": count }),
+            }.to_string());
+        }
+        // ---- oyun maç kabulü: pencere görüntüsü (kalibrasyon) ve kayıtlı noktaya tıklama
+        "game-shot" => {
+            use base64::{engine::general_purpose::STANDARD as B64, Engine};
+            let game = m["game"].as_str().unwrap_or("");
+            return Some(match crate::game::shot(game) {
+                Some(s) => json!({ "type": "game-shot", "game": game, "jpeg": B64.encode(&s.jpeg), "w": s.width, "h": s.height }),
+                None => json!({ "type": "game-shot", "game": game, "error": "Oyun penceresi bulunamadı" }),
+            }.to_string());
+        }
+        "game-accept" => {
+            let game = m["game"].as_str().unwrap_or("");
+            let (fx, fy) = (m["fx"].as_f64().unwrap_or(-1.0), m["fy"].as_f64().unwrap_or(-1.0));
+            let r = if (0.0..=1.0).contains(&fx) && (0.0..=1.0).contains(&fy) { crate::game::accept(game, fx, fy) } else { Err("Geçersiz nokta") };
+            log!("Oyun maç kabulü: {game} {}", if r.is_ok() { "tıklandı" } else { "olmadı" });
+            return Some(match r {
+                Ok(()) => json!({ "type": "game-accept", "game": game, "ok": true }),
+                Err(e) => json!({ "type": "game-accept", "game": game, "ok": false, "error": e }),
             }.to_string());
         }
         // ---- oyun kapağı (Steam yerel önbelleği); yoksa art: null

@@ -47,6 +47,11 @@ pub fn capture(monitor: Option<usize>) -> Option<Shot> {
             (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN))
         },
     };
+    capture_rect(x, y, w, h)
+}
+
+/// Sanal masaüstündeki bir dikdörtgen (fiziksel piksel)
+pub fn capture_rect(x: i32, y: i32, w: i32, h: i32) -> Option<Shot> {
     if w <= 0 || h <= 0 {
         return None;
     }

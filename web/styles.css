@@ -1131,3 +1131,11 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 /* task15 feel: shared press feedback (zero specificity, so existing per-element rules still win) */
 :where(button,.tile,.share-tile,.row-btn,.out-row,.win-btn,.tvapp,.set-row.link){transition:var(--press)}
 :where(.share-tile,.tvapp,.out-row,.win-btn,.set-row.link,.tile):active{transform:scale(.97)}
+
+/* Oyun maç kabulü */
+.game-pane{display:flex;flex-direction:column;gap:var(--space-3,12px);padding:0 16px 8px}
+.game-shot{position:relative;line-height:0}
+.game-shot img{display:block;width:100%;border-radius:8px;box-shadow:0 0 0 .5px var(--sep);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.game-shot i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2.5px solid var(--accent);border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
+.game-shot i[hidden],.game-shot img[hidden]{display:none}
+#gameBox .row-btn small{display:block;color:var(--label-2);font-size:12.5px}
