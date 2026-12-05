@@ -87,4 +87,9 @@ impl Media {
     pub fn send(&self, cmd: MediaCmd) {
         let _ = self.tx.send(cmd);
     }
+
+    /// MPRIS has no per-session addressing here: the target is ignored
+    pub fn send_to(&self, cmd: MediaCmd, _session: Option<String>) {
+        self.send(cmd);
+    }
 }

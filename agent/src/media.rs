@@ -3,6 +3,7 @@
 //! doğrudan oturuma gider: pencere öne gelmeden çalışır. Oturum yoksa medya tuşlarına geri düşülür.
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::Arc;
 use std::time::Duration;
@@ -33,13 +34,14 @@ pub enum MediaCmd {
 
 #[derive(Clone)]
 pub struct Media {
-    tx: Sender<MediaCmd>,
+    /// (command, target session id; None = Windows' current session)
+    tx: Sender<(MediaCmd, Option<String>)>,
 }
 
 impl Media {
     /// Son durum (kapak dahil) olaylarda saklanır; telefona kapak sadece parça değişince gönderilir
     pub fn start(input: Input, events: Arc<Events>) -> Media {
-        let (tx, rx) = channel::<MediaCmd>();
+        let (tx, rx) = channel::<(MediaCmd, Option<String>)>();
         std::thread::Builder::new()
             .name("medya".into())
             .spawn(move || {
@@ -48,7 +50,7 @@ impl Media {
                     Err(e) => {
                         crate::log!("Medya oturumu yöneticisi açılamadı: {e}");
                         // Yine de komutları medya tuşlarıyla karşıla
-                        while let Ok(cmd) = rx.recv() {
+                        while let Ok((cmd, _)) = rx.recv() {
                             fallback(&input, cmd);
                         }
                         return;
@@ -56,12 +58,24 @@ impl Media {
                 };
                 let mut last_key = String::new();
                 let mut thumb: Option<String> = None;
+                // Other open sessions: id -> (track key, cover); the cover is read once per track
+                let mut others_cache: HashMap<String, (String, Option<String>)> = HashMap::new();
                 loop {
                     match rx.recv_timeout(Duration::from_secs(1)) {
-                        Ok(cmd) => {
-                            let session = manager.GetCurrentSession().ok();
-                            if !session.as_ref().is_some_and(|s| command(s, &cmd).unwrap_or(false)) {
-                                fallback(&input, cmd);
+                        Ok((cmd, target)) => {
+                            match target {
+                                // A stale id (session closed) does nothing: never hit another player by mistake
+                                Some(id) => {
+                                    if let Some(s) = find_session(&manager, &id) {
+                                        let _ = command(&s, &cmd);
+                                    }
+                                }
+                                None => {
+                                    let session = manager.GetCurrentSession().ok();
+                                    if !session.as_ref().is_some_and(|s| command(s, &cmd).unwrap_or(false)) {
+                                        fallback(&input, cmd);
+                                    }
+                                }
                             }
                             std::thread::sleep(Duration::from_millis(150)); // oturum durumu güncellensin
                         }
@@ -85,6 +99,10 @@ impl Media {
                         last_key.clear();
                     }
                     info["thumb"] = json!(thumb);
+                    let cur_id = info["id"].as_str().unwrap_or("").to_string();
+                    let (keep_others, send_others) = others(&manager, &cur_id, &mut others_cache);
+                    info["others"] = json!(keep_others);
+                    send["others"] = json!(send_others);
                     events.publish_split("media", info, send);
                 }
             })
@@ -93,8 +111,45 @@ impl Media {
     }
 
     pub fn send(&self, cmd: MediaCmd) {
-        let _ = self.tx.send(cmd);
+        let _ = self.tx.send((cmd, None));
     }
+
+    /// Command for one specific session (SourceAppUserModelId), e.g. the second player on the phone
+    pub fn send_to(&self, cmd: MediaCmd, session: Option<String>) {
+        let _ = self.tx.send((cmd, session));
+    }
+}
+
+fn find_session(manager: &Manager, id: &str) -> Option<Session> {
+    manager.GetSessions().ok()?.into_iter().find(|s| s.SourceAppUserModelId().is_ok_and(|a| a == id))
+}
+
+/// Open sessions other than the current one, for the phone's compact rows. Returns (stored, broadcast):
+/// the stored copy always carries the cover, the broadcast one only when the track changed.
+fn others(manager: &Manager, cur_id: &str, cache: &mut HashMap<String, (String, Option<String>)>) -> (Vec<Value>, Vec<Value>) {
+    let (mut keep, mut send) = (Vec::new(), Vec::new());
+    let mut seen = Vec::new();
+    for s in manager.GetSessions().ok().into_iter().flatten() {
+        let Ok((mut info, key)) = read(&s) else { continue };
+        let id = info["id"].as_str().unwrap_or("").to_string();
+        let blank = info["title"] == "" && info["artist"] == "";
+        if id == cur_id || blank || seen.contains(&id) {
+            continue;
+        }
+        seen.push(id.clone());
+        let changed = cache.get(&id).is_none_or(|(k, _)| *k != key);
+        if changed {
+            cache.insert(id.clone(), (key, read_thumb(&s)));
+        }
+        info["thumb"] = json!(cache[&id].1);
+        keep.push(info.clone());
+        if !changed {
+            info.as_object_mut().map(|o| o.remove("thumb"));
+        }
+        send.push(info);
+    }
+    cache.retain(|id, _| seen.contains(id));
+    (keep, send)
 }
 
 fn fallback(input: &Input, cmd: MediaCmd) {
@@ -153,7 +208,7 @@ fn read(s: &Session) -> windows::core::Result<(Value, String)> {
     let key = format!("{app}\u{1}{title}\u{1}{artist}");
     Ok((
         json!({
-            "active": true, "title": title, "artist": artist, "app": app_name(&app),
+            "active": true, "id": app, "title": title, "artist": artist, "app": app_name(&app),
             "playing": status == Status::Playing, "position": pos, "duration": end,
         }),
         key,

@@ -410,7 +410,8 @@ fn command(app: &Arc<App>, device_id: &str, text: &str) -> Option<String> {
                 "seekby" if value.is_finite() => MediaCmd::SeekBy(value.clamp(-600.0, 600.0)),
                 _ => return None,
             };
-            app.media.send(cmd);
+            // "session": the player the phone shows; absent = whatever Windows considers current
+            app.media.send_to(cmd, m["session"].as_str().filter(|s| s.len() <= 256).map(str::to_string));
         }
         "apps" => return Some(app.launcher.list().to_string()),
         "launch" => {
