@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -28,6 +30,11 @@ jobs:
           $h = (Get-FileHash CouchRemote.exe -Algorithm SHA256).Hash.ToLower()
           "$h  CouchRemote.exe" | Out-File -Encoding ascii SHA256SUMS.txt
           "SHA-256: $h"
+      # Signed build provenance: anyone can check the exe came from this repo's workflow (gh attestation verify)
+      - uses: actions/attest@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          subject-path: CouchRemote.exe
       - uses: actions/upload-artifact@v4
         with:
           name: CouchRemote

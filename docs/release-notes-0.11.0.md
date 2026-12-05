@@ -3,6 +3,7 @@ CouchRemote turns your iPhone into a touchpad, keyboard and media remote for you
 ## Download and verify
 - `CouchRemote.exe` (Windows 10/11, 64-bit). Double-click it; it installs itself for the current user.
 - SHA-256: `<SHA256>` (compare with `Get-FileHash CouchRemote.exe` in PowerShell).
+- Build provenance: the exe is built by this repository's GitHub Actions workflow from the tagged source and carries a signed attestation. Check it with `gh attestation verify CouchRemote.exe --repo YusufUzun03/couch-remote`.
 - **The file is not code-signed yet**, so Windows SmartScreen shows "Windows protected your PC". Choose **More info › Run anyway**. Code signing is planned.
 
 ## First run
