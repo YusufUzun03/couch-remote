@@ -354,6 +354,7 @@ searchInput.addEventListener('input', () => {
 let appsMode = 'windows';
 try { appsMode = localStorage.getItem('appsMode') === 'start' ? 'start' : 'windows'; } catch {}
 let winData = [];
+let monitors = 0; // screens on the PC; the move-to-other-screen button needs two
 let winTimer = 0;
 function requestWindows() {
   if (appsMode === 'windows' && !views.apps.hidden) sendJson({ type: 'windows' });
@@ -385,6 +386,7 @@ function setAppsMode(m) {
 for (const b of document.querySelectorAll('#appsMode [data-v]')) b.onclick = () => { haptic(); setAppsMode(b.dataset.v); };
 export function onWindows(m) {
   winData = Array.isArray(m.windows) ? m.windows : [];
+  monitors = m.monitors | 0;
   renderWindows();
 }
 function winAction(id, action) {
@@ -422,7 +424,14 @@ function renderWindows() {
       close.setAttribute('aria-label', tl('Pencereyi kapat'));
       close.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>';
       close.onclick = () => winAction(w.id, 'close');
-      li.append(main, mini, close);
+      if (monitors > 1) {
+        const mon = document.createElement('button');
+        mon.className = 'win-btn';
+        mon.setAttribute('aria-label', tl('Diğer ekrana taşı'));
+        mon.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-monitors"/></svg>';
+        mon.onclick = () => winAction(w.id, 'monitor');
+        li.append(main, mon, mini, close);
+      } else li.append(main, mini, close);
       return li;
     }),
   );

@@ -404,6 +404,8 @@ const P = [
   [`Ağı Özel yap`, `Make the network Private`],
   [`Değiştirilemedi (izin verilmedi olabilir).`, `Couldn't change it (permission may have been denied).`],
   [`sürüm {v}`, `version {v}`],
+  [`Diğer ekrana taşı`, `Move to other screen`],
+  [`Sürüm uyuşmazlığı: PC {pc}, uygulama {app}`, `Version mismatch: PC {pc}, app {app}`],
   [`{n} telefon bağlı`, ({ n }) => `${n} phone${Number(n) === 1 ? '' : 's'} connected`],
   [`Telefon bağlı değil`, `No phone connected`],
   [`Henüz telefon yok`, `No phones yet`],

@@ -212,6 +212,9 @@ export function connect() {
         $('offline').hidden = true;
         showBanner(false);
         setConn('ok', m.name || m.host);
+        // The page carries the version it was served with; a stale cached shell or an older PC program differs from the agent's
+        const mine = document.querySelector('meta[name=couch-version]')?.content;
+        if (m.version && mine && !mine.startsWith('%') && mine !== m.version) toast(tl('Sürüm uyuşmazlığı: PC {pc}, uygulama {app}', { pc: m.version, app: mine }));
         handlers.get('ok')?.(m); // apps.js: refresh the list if the Apps view is open
         pingBurst();
         if (settings.rtc) startRtc();

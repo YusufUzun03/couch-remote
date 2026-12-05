@@ -105,7 +105,7 @@ export function startDemo() {
   const sendMixer = () => later({ type: 'mixer', apps: mixer.map((a) => ({ ...a })) });
   const sendDevices = () => later({ type: 'audio-devices', devices: devices.map((d) => ({ ...d })) });
   const sendTvs = () => later({ type: 'tvs', tvs: [{ ...tv }] });
-  const sendWindows = () => later({ type: 'windows', windows: windows.map((w) => ({ ...w })) });
+  const sendWindows = () => later({ type: 'windows', monitors: 2, windows: windows.map((w) => ({ ...w })) });
 
   function answer(m) {
     switch (m.type) {

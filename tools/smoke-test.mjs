@@ -186,7 +186,7 @@ async function featureTests(ws) {
   // Uygulamalar: Mağaza uygulamaları (u…) ve oyunlar listede
   ws.send(JSON.stringify({ type: 'apps' }));
   const apps = await waitFor('apps', 8000);
-  check('Uygulama listesi: oyunlar alanı var', Array.isArray(apps?.games) && apps.games.every((g) => g.id && g.name && ['steam', 'epic'].includes(g.store)), `${apps?.games?.length} oyun`);
+  check('Uygulama listesi: oyunlar alanı var', Array.isArray(apps?.games) && apps.games.every((g) => g.id && g.name && ['steam', 'epic', 'shortcut'].includes(g.store)), `${apps?.games?.length} oyun`);
   check('Uygulama listesi: Mağaza uygulamaları geliyor', (apps?.installed ?? []).some((a) => /^u[0-9a-f]{16}$/.test(a.id)), `${(apps?.installed ?? []).filter((a) => a.id.startsWith('u')).length} Mağaza uygulaması`);
   // Oyun kapağı: listedeki Steam oyunu için küçük JPEG (veya kapak yoksa null); listede olmayan kimlik için null
   const firstSteam = (apps?.games ?? []).find((g) => g.store === 'steam');

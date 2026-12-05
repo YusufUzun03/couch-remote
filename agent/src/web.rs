@@ -70,7 +70,7 @@ fn asset(name: &str) -> Response {
 }
 
 fn page(name: &str, repl: &[(&str, &str)]) -> Response {
-    let mut text = assets::text(name);
+    let mut text = assets::text(name).replace("%%VERSION%%", env!("CARGO_PKG_VERSION"));
     for (k, v) in repl {
         text = text.replace(k, v);
     }
