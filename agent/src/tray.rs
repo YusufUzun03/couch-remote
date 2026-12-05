@@ -12,19 +12,25 @@ pub fn start(app: Arc<App>) {
     std::thread::Builder::new()
         .name("tepsi".into())
         .spawn(move || {
-            let connect = MenuItem::new(crate::i18n::pick("Telefonu bağla…", "Connect a phone…"), true, None);
+            let title = MenuItem::new(format!("CouchRemote {} · {}", env!("CARGO_PKG_VERSION"), app.host), false, None);
+            let open = MenuItem::new(crate::i18n::pick("Yönetim sayfasını aç", "Open management page"), true, None);
+            let connect = MenuItem::new(crate::i18n::pick("Telefon ekle…", "Add a phone…"), true, None);
             let autostart = CheckMenuItem::new(crate::i18n::pick(if cfg!(windows) { "Windows ile başlat" } else { "Oturumla başlat" }, if cfg!(windows) { "Start with Windows" } else { "Start at login" }), true, system::autostart_enabled(), None);
             let revoke_all = MenuItem::new(crate::i18n::pick("Tüm telefonların eşleşmesini kaldır…", "Remove all phone pairings…"), true, None);
             let uninstall = MenuItem::new(crate::i18n::pick("Kaldır…", "Uninstall…"), system::is_installed_copy(), None);
             let quit = MenuItem::new(crate::i18n::pick("Çıkış", "Quit"), true, None);
             let menu = Menu::new();
-            let _ = menu.append(&connect);
-            let _ = menu.append(&autostart);
+            let _ = menu.append(&title);
             let _ = menu.append(&PredefinedMenuItem::separator());
+            let _ = menu.append(&open);
+            let _ = menu.append(&connect);
+            let _ = menu.append(&PredefinedMenuItem::separator());
+            let _ = menu.append(&autostart);
             let _ = menu.append(&revoke_all);
             if cfg!(windows) {
                 let _ = menu.append(&uninstall);
             }
+            let _ = menu.append(&PredefinedMenuItem::separator());
             let _ = menu.append(&quit);
 
             let icon = Icon::from_rgba(crate::icons::tray_rgba(), 32, 32).expect("simge");
@@ -50,12 +56,12 @@ pub fn start(app: Arc<App>) {
                 }
             }));
 
-            let (connect_id, autostart_id, uninstall_id, quit_id, revoke_id) =
-                (connect.id().clone(), autostart.id().clone(), uninstall.id().clone(), quit.id().clone(), revoke_all.id().clone());
+            let (open_id, connect_id, autostart_id, uninstall_id, quit_id, revoke_id) =
+                (open.id().clone(), connect.id().clone(), autostart.id().clone(), uninstall.id().clone(), quit.id().clone(), revoke_all.id().clone());
             let app2 = app.clone();
             let url_menu = app.admin_url();
             MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
-                if e.id == connect_id {
+                if e.id == connect_id || e.id == open_id {
                     system::open_admin(&url_menu);
                 } else if e.id == autostart_id {
                     // Menü öğesi thread'ler arası paylaşılamıyor: yeni durum kayıt defterinden hesaplanır
@@ -77,8 +83,8 @@ pub fn start(app: Arc<App>) {
                             app3.revoke_all();
                             system::message(
                                 crate::i18n::pick(
-                                    "Tüm eşleşmeler kaldırıldı. Telefonu yeniden bağlamak için tepsi menüsünden \"Telefonu bağla\"yı seç.",
-                                    "All pairings were removed. To connect a phone again, choose \"Connect a phone\" from the tray menu.",
+                                    "Tüm eşleşmeler kaldırıldı. Telefonu yeniden bağlamak için tepsi menüsünden \"Telefon ekle\"yi seç.",
+                                    "All pairings were removed. To connect a phone again, choose \"Add a phone\" from the tray menu.",
                                 ),
                                 false,
                             );
