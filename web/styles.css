@@ -569,7 +569,7 @@ body.bed .badge{box-shadow:none;filter:saturate(.5) brightness(.8)}
 @keyframes nudge{50%{transform:translateX(-50%) translateY(6px)}}
 .pin-boxes{position:relative;display:flex;gap:9px;justify-content:center;margin:4px 0 6px}
 .pin-boxes i{flex:1;max-width:52px;height:62px;border-radius:14px;display:grid;place-items:center;font:600 28px ui-monospace,"SF Mono",Menlo,monospace;font-style:normal;background-color:var(--surface);box-shadow:var(--hairline);color:var(--label);transition:box-shadow .25s var(--ease),transform .4s var(--spring),background-color .25s var(--ease)}
-.pin-boxes i.on{box-shadow:inset 0 0 0 2px var(--accent),var(--glow);transform:translateY(-2px)}
+.pin-boxes i.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .pin-boxes i.filled{transform:scale(1.0);background-color:color-mix(in srgb,var(--accent) 12%,var(--surface));animation:popIn .35s var(--spring)}
 .pin-boxes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:transparent;color:transparent;caret-color:transparent;letter-spacing:40px}
 .pin-boxes.shake{animation:shake .45s var(--ease-out)}
