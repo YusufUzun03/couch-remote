@@ -1,6 +1,6 @@
 // Share tab: screenshot, clipboard (both ways), file upload.
 import { t as tl } from '/i18n.js';
-import { $, haptic, toast } from '/util.js';
+import { $, haptic, hapticOk, toast } from '/util.js';
 import { sendJson, connected, onMsg } from '/net.js';
 import { openSheet } from '/sheets.js';
 
@@ -328,6 +328,7 @@ function uploadOne(file, token) {
         li.classList.add('done');
         fill.style.width = '100%';
         state.textContent = tl('Kaydedildi: {name}', { name: r.name });
+        hapticOk();
         addRecentFile(r.name, file.size);
       } else {
         li.classList.add('fail');

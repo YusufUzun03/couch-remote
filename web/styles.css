@@ -1128,3 +1128,7 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 @keyframes sp-remote-in{from{opacity:0;transform:scale(.55) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes sp-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 @keyframes sp-out{to{opacity:0;visibility:hidden}}
+
+/* task15 feel: shared press feedback (zero specificity, so existing per-element rules still win) */
+:where(button,.tile,.share-tile,.row-btn,.out-row,.win-btn,.tvapp,.set-row.link){transition:var(--press)}
+:where(.share-tile,.tvapp,.out-row,.win-btn,.set-row.link,.tile):active{transform:scale(.97)}

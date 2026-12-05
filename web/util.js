@@ -42,6 +42,11 @@ export const haptic = () => {
   hapticLabel.click(); // iOS 18+: switch tıklaması hafif titreşim verir
   navigator.vibrate?.(8); // Android (iOS'ta yok)
 };
+// Başarı: iki hızlı tık (iOS'ta farklı titreşim türü yok, desen ayırt ettirir)
+export const hapticOk = () => {
+  haptic();
+  setTimeout(haptic, 90);
+};
 
 export function show(id) {
   for (const s of ['guide', 'pin', 'main']) $(s).hidden = s !== id;

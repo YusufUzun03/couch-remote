@@ -170,6 +170,7 @@ volSlider.addEventListener('pointerdown', () => (volDragging = true));
 volSlider.addEventListener('pointercancel', () => (volDragging = false));
 volSlider.addEventListener('input', () => {
   paintVolume(volSlider.value);
+  if (Number(volSlider.value) % 5 === 0) haptic(); // her %5'te bir tık: kaydırıcı dişli hissi verir
   // Sürüklerken saniyede ~16 güncelleme yeterli
   if (!volSendTimer) {
     volSendTimer = setTimeout(() => {
