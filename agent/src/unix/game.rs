@@ -9,6 +9,6 @@ pub fn shot(_game: &str) -> Option<Shot> {
     None
 }
 
-pub fn accept(_game: &str, _fx: f64, _fy: f64) -> Result<(), &'static str> {
+pub fn accept(_game: &str, _pts: &[(f64, f64)]) -> Result<(), &'static str> {
     Err("Bu sistemde desteklenmiyor")
 }

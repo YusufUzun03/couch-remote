@@ -1142,3 +1142,28 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .game-where{margin:0;text-align:center;color:var(--label-2);font-size:14px}
 .game-big{height:88px;font-size:22px;font-weight:600;border-radius:22px}
 .game-big[hidden]{display:none}
+/* per-game accept card: each game's own palette and shape language, text only (no logos) */
+.game-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 18px 18px;border-radius:18px;background:var(--bg-2,#1c1c1e)}
+.game-head{margin:0;font-size:15px;font-weight:700;letter-spacing:.14em}
+.game-bar{display:block;width:100%;height:3px;background:currentColor;opacity:.55}
+.game-card .game-big{width:100%}
+.game-agent{display:flex;align-items:center;gap:12px;font-size:13px;opacity:.85}
+.game-agent[hidden]{display:none}
+.game-agent img{width:56px;height:56px;object-fit:cover}
+#gameSheet[data-game=cs2] .game-card{background:#14171c;color:#d9dde3;border-radius:6px}
+#gameSheet[data-game=cs2] .game-head{font-family:"Arial Narrow",Arial,sans-serif;letter-spacing:.2em;color:#9aa4b2}
+#gameSheet[data-game=cs2] .game-bar{color:#4cb050;opacity:1}
+#gameSheet[data-game=cs2] .game-big{background:#4cb050;color:#0d1a0e;border-radius:4px;letter-spacing:.12em}
+#gameSheet[data-game=lol] .game-card,#gameSheet[data-game=tft] .game-card{background:#010a13;border:2px solid #785a28;border-radius:2px;color:#f0e6d2}
+#gameSheet[data-game=lol] .game-head,#gameSheet[data-game=tft] .game-head{font-family:Georgia,"Times New Roman",serif;font-size:19px;letter-spacing:.06em;color:#c8aa6e}
+#gameSheet[data-game=lol] .game-bar{color:#0ac8b9;opacity:1}
+#gameSheet[data-game=lol] .game-big,#gameSheet[data-game=tft] .game-big{background:#1e2328;color:#f0e6d2;border:2px solid #c8aa6e;border-radius:2px;font-family:Georgia,"Times New Roman",serif;letter-spacing:.08em}
+#gameSheet[data-game=tft] .game-card{background:#0b0a1a;border-color:#6b4fb0}
+#gameSheet[data-game=tft] .game-head{color:#d7c2ff}
+#gameSheet[data-game=tft] .game-bar{color:#f0b232;opacity:1}
+#gameSheet[data-game=tft] .game-big{border-color:#9b6bff}
+#gameSheet[data-game=valorant] .game-card{background:#0f1923;color:#ece8e1;border-radius:0;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+#gameSheet[data-game=valorant] .game-head{color:#ff4655;letter-spacing:.24em}
+#gameSheet[data-game=valorant] .game-bar{color:#ff4655;opacity:1}
+#gameSheet[data-game=valorant] .game-agent img{border:2px solid #ff4655}
+#gameSheet[data-game=valorant] .game-big{background:#ff4655;color:#fff;border-radius:0;font-size:18px;letter-spacing:.18em;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}

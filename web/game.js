@@ -6,13 +6,16 @@ import { sendJson, onMsg } from '/net.js';
 import { openSheet } from '/sheets.js';
 
 // [id, name, where the accept button shows up]
+// [id, name, where the accept button shows up, headline of the game's own screen, button label]
 const GAMES = [
-  ['cs2', 'Counter-Strike 2', 'Maç bulununca ekranın ortasında "Kabul et" çıkar.'],
-  ['valorant', 'VALORANT', 'Maç bulununca "Kabul et" penceresi çıkar.'],
-  ['lol', 'League of Legends', 'Sıra bulununca istemcide "Kabul et" çıkar.'],
-  ['tft', 'Teamfight Tactics', 'Maç bulununca istemcide "Kabul et" çıkar.'],
+  ['cs2', 'Counter-Strike 2', 'Maç bulununca ekranın ortasında "Kabul et" çıkar.', 'MAÇ HAZIR', 'KABUL ET'],
+  ['valorant', 'VALORANT', 'Valorant\'ta maç kabulü yok; ajan seçimi açılınca ön ayar ajan seçilir ve kilitlenir.', 'AJAN SEÇİMİ', 'SEÇ VE KİLİTLE'],
+  ['lol', 'League of Legends', 'Sıra bulununca istemcide "Kabul et" çıkar.', 'MAÇ BULUNDU!', 'KABUL ET!'],
+  ['tft', 'Teamfight Tactics', 'Maç bulununca istemcide "Kabul et" çıkar.', 'MAÇ BULUNDU', 'KABUL ET'],
 ];
-const OTHER = ['fg', 'Diğer oyun (öndeki pencere)', 'Oyun öndeyken maç bulununca bu ekranı aç.'];
+const OTHER = ['fg', 'Diğer oyun (öndeki pencere)', 'Oyun öndeyken maç bulununca bu ekranı aç.', 'MAÇ BULUNDU', 'KABUL ET'];
+let calStep = 'lock'; // valorant: 'agent' first, then 'lock'
+let agentPt = null; // {ax, ay, thumb} tapped in the first valorant step
 let running = [];
 let current = OTHER;
 let pending = null; // {fx, fy} tapped on the screenshot, not saved yet
@@ -43,7 +46,7 @@ function renderList() {
       const ready = id !== 'fg' && pts[id];
       b.innerHTML = '<span><b></b><small></small></span>';
       b.querySelector('b').textContent = tl(name);
-      b.querySelector('small').textContent = id === 'fg' ? tl('Listede olmayan oyunlar') : ready ? tl('Hazır') : tl('Kabul butonu ayarlanmadı');
+      b.querySelector('small').textContent = id === 'fg' ? tl('Listede olmayan oyunlar') : ready ? tl('Hazır') : tl(id === 'valorant' ? 'Ajan ayarlanmadı' : 'Kabul butonu ayarlanmadı');
       b.onclick = () => openGame(row);
       return b;
     }),
@@ -64,12 +67,23 @@ function showCal(on) {
 function openGame(g) {
   current = g;
   pending = null;
+  const val = g[0] === 'valorant';
+  $('gameSheet').dataset.game = g[0];
   $('gameName').textContent = tl(g[1]);
   $('gameWhere').textContent = tl(g[2]);
+  $('gameHead').textContent = tl(g[3]);
+  $('gameAccept').textContent = tl(g[4]);
   const pt = load()[g[0]];
   $('gameAccept').hidden = !pt;
-  $('gameSetup').textContent = tl(pt ? 'Kabul butonunu yeniden ayarla' : 'Kabul butonunu ayarla');
-  $('gameHint').textContent = tl(pt ? 'PC\'de oyun öne gelir ve düğmeye tıklanır.' : 'Maç bulunduğunda bu ekranı aç; bir kez kabul butonunu göstermen yeter.');
+  $('gameAgent').hidden = !(val && pt?.thumb);
+  if (val && pt?.thumb) {
+    $('gameAgentImg').src = pt.thumb;
+    $('gameAgentTxt').textContent = tl('Ön ayar ajan');
+  }
+  $('gameSetup').textContent = tl(pt ? (val ? 'Ajanı yeniden ayarla' : 'Kabul butonunu yeniden ayarla') : val ? 'Ajanı ayarla' : 'Kabul butonunu ayarla');
+  $('gameHint').textContent = tl(
+    pt ? 'PC\'de oyun öne gelir ve düğmeye tıklanır.' : val ? 'Ajan seçimi açıkken bir kez ajanı ve Kilitle düğmesini göstermen yeter.' : 'Maç bulunduğunda bu ekranı aç; bir kez kabul butonunu göstermen yeter.',
+  );
   showCal(false);
   openSheet('gameSheet');
 }
@@ -91,7 +105,7 @@ onMsg('game-shot', (m) => {
   }
   $('gameImg').src = `data:image/jpeg;base64,${m.jpeg}`;
   $('gameImg').hidden = false;
-  $('gameCalHint').textContent = tl('Kabul butonuna dokun.');
+  $('gameCalHint').textContent = tl(calStep === 'agent' ? 'Ajanına dokun.' : current[0] === 'valorant' ? 'Kilitle düğmesine dokun.' : 'Kabul butonuna dokun.');
 });
 
 onMsg('game-accept', (m) => {
@@ -99,7 +113,24 @@ onMsg('game-accept', (m) => {
   else toast(m.error || 'Olmadı');
 });
 
+// Small square crop around the tapped agent, shown as the preset
+function crop({ fx, fy }) {
+  const img = $('gameImg');
+  const s = Math.round(img.naturalWidth * 0.09);
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  try {
+    c.getContext('2d').drawImage(img, fx * img.naturalWidth - s / 2, fy * img.naturalHeight - s / 2, s, s, 0, 0, 96, 96);
+    return c.toDataURL('image/jpeg', 0.8);
+  } catch {
+    return '';
+  }
+}
+
 $('gameSetup').onclick = () => {
+  calStep = current[0] === 'valorant' ? 'agent' : 'lock';
+  agentPt = null;
+  $('gameSave').textContent = tl(calStep === 'agent' ? 'Devam' : 'Kaydet');
   showCal(true);
   requestShot();
 };
@@ -115,7 +146,17 @@ $('gameImg').onclick = (e) => {
 };
 $('gameSave').onclick = () => {
   if (!pending) return;
-  save(current[0], { fx: +pending.fx.toFixed(4), fy: +pending.fy.toFixed(4) });
+  if (calStep === 'agent') {
+    agentPt = { ax: +pending.fx.toFixed(4), ay: +pending.fy.toFixed(4), thumb: crop(pending) };
+    calStep = 'lock';
+    $('gameSave').textContent = tl('Kaydet');
+    $('gameSave').disabled = true;
+    $('gameMark').hidden = true;
+    pending = null;
+    $('gameCalHint').textContent = tl('Kilitle düğmesine dokun.');
+    return;
+  }
+  save(current[0], { fx: +pending.fx.toFixed(4), fy: +pending.fy.toFixed(4), ...agentPt });
   haptic();
   renderList();
   openGame(current);
@@ -125,7 +166,8 @@ $('gameAccept').onclick = () => {
   const pt = load()[current[0]];
   if (!pt) return;
   haptic();
-  if (!sendJson({ type: 'game-accept', game: current[0], fx: pt.fx, fy: pt.fy })) toast('Bilgisayara bağlı değil');
+  const pts = pt.ax != null ? [[pt.ax, pt.ay], [pt.fx, pt.fy]] : [[pt.fx, pt.fy]];
+  if (!sendJson({ type: 'game-accept', game: current[0], pts })) toast('Bilgisayara bağlı değil');
 };
 
 renderList();

@@ -485,8 +485,9 @@ fn command(app: &Arc<App>, device_id: &str, text: &str) -> Option<String> {
         }
         "game-accept" => {
             let game = m["game"].as_str().unwrap_or("");
-            let (fx, fy) = (m["fx"].as_f64().unwrap_or(-1.0), m["fy"].as_f64().unwrap_or(-1.0));
-            let r = if (0.0..=1.0).contains(&fx) && (0.0..=1.0).contains(&fy) { crate::game::accept(game, fx, fy) } else { Err("Geçersiz nokta") };
+            let pts: Vec<(f64, f64)> = m["pts"].as_array().map(|a| a.iter().take(3).map(|p| (p[0].as_f64().unwrap_or(-1.0), p[1].as_f64().unwrap_or(-1.0))).collect()).unwrap_or_default();
+            let ok = !pts.is_empty() && pts.iter().all(|(x, y)| (0.0..=1.0).contains(x) && (0.0..=1.0).contains(y));
+            let r = if ok { crate::game::accept(game, &pts) } else { Err("Geçersiz nokta") };
             log!("Oyun maç kabulü: {game} {}", if r.is_ok() { "tıklandı" } else { "olmadı" });
             return Some(match r {
                 Ok(()) => json!({ "type": "game-accept", "game": game, "ok": true }),

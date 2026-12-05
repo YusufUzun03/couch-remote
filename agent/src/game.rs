@@ -96,24 +96,33 @@ fn click() {
     unsafe { SendInput(&[mk(MOUSEEVENTF_LEFTUP)], std::mem::size_of::<INPUT>() as i32) };
 }
 
-/// Pencerenin (fx, fy) noktasına tıklar, imleci eski yerine döndürür
-pub fn accept(game: &str, fx: f64, fy: f64) -> Result<(), &'static str> {
+/// Pencerenin noktalarına sırayla tıklar (Valorant: ajan, sonra Kilitle), imleci eski yerine döndürür
+pub fn accept(game: &str, pts: &[(f64, f64)]) -> Result<(), &'static str> {
     let h = find(game).ok_or("Oyun penceresi bulunamadı")?;
     focus(h);
     let rect = rect_of(h).ok_or("Oyun penceresi bulunamadı")?;
-    let (px, py) = point(rect, fx, fy);
     let mut old = POINT::default();
     unsafe {
         let _ = GetCursorPos(&mut old);
-        SetCursorPos(px, py).map_err(|_| "İmleç taşınamadı")?;
     }
-    std::thread::sleep(Duration::from_millis(40));
-    click();
+    let mut res = Ok(());
+    for (i, &(fx, fy)) in pts.iter().enumerate() {
+        if i > 0 {
+            std::thread::sleep(Duration::from_millis(450));
+        }
+        let (px, py) = point(rect, fx, fy);
+        if unsafe { SetCursorPos(px, py) }.is_err() {
+            res = Err("İmleç taşınamadı");
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(40));
+        click();
+    }
     std::thread::sleep(Duration::from_millis(60));
     unsafe {
         let _ = SetCursorPos(old.x, old.y);
     }
-    Ok(())
+    res
 }
 
 #[cfg(test)]
