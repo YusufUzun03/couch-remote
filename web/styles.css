@@ -67,9 +67,6 @@ body.bed #v-kbd{--key:#2a0e07;--key-fn:#1a0804;--key-text:var(--label);--kb-bg:#
 .kbd-head{display:flex;justify-content:center;padding:0 16px}
 .seg.mini{margin:0;width:100%;max-width:320px}
 .seg.mini button{height:30px;font-size:13px}
-#miniPad{flex:1;min-height:70px;margin:0 16px;position:relative;touch-action:none;background:radial-gradient(120% 90% at 50% 0%,#1f1f22 0%,var(--surface) 60%);display:grid;place-items:center;transition:box-shadow .2s var(--ease)}
-body.bed #miniPad{background:var(--surface)}
-#miniPad span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label-3);pointer-events:none}
 .strip{display:flex;gap:5px;padding:0 12px}
 .sk{flex:1;min-width:0;height:38px;border-radius:8px;display:grid;place-items:center;touch-action:none;transition:var(--press)}
 .sk .ic{width:19px;height:19px}
@@ -99,7 +96,7 @@ body.bed #keyPop{background:#3a150a;color:var(--label)}
 #v-kbd .text-only{display:none}
 #v-kbd.text-mode .text-only{display:revert}
 #v-kbd.text-mode .sk.text-only{display:grid}
-#v-kbd.text-mode #kb,#v-kbd.text-mode #miniPad{display:none}
+#v-kbd.text-mode #kb{display:none}
 #v-kbd:not(.text-mode) #typer{display:none}
 #v-kbd .note-sm{padding:0 16px 10px}
 #typer{width:auto;margin:0 16px;flex:1;min-height:96px;resize:none;border:0;outline:none;border-radius:16px;background:var(--surface);color:var(--label);font:17px/1.4 -apple-system,system-ui,sans-serif;padding:14px;-webkit-user-select:text;user-select:text;box-shadow:inset 0 0 0 .5px var(--sep);transition:box-shadow .2s var(--ease)}
@@ -266,7 +263,6 @@ body.lefty #pad{margin:0 10px 0 0}
 .t .ic{width:26px;height:26px}
 #v-apps,#v-share{padding-left:16px}
 #v-kbd{gap:6px}
-#miniPad{display:none}
 .sk{height:32px}
 #kb{gap:7px;padding:6px 3px max(6px,env(safe-area-inset-bottom));flex:1;justify-content:space-evenly}
 .kk{height:auto;flex-basis:0;min-height:30px;font-size:19px}
@@ -320,9 +316,6 @@ body.lefty #pad{margin:0 10px 0 0}
 .shot-box.zoom img{max-width:none;max-height:none;width:220%}
 .shot-load{color:var(--label-2);font-size:15px;grid-area:1/1}
 .shot-note{margin:0;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);text-align:center;color:var(--label-3);font-size:12px}
-.pad-mode{padding:0 16px 6px;justify-content:center}
-.pad-mode .seg.mini{margin:0;width:100%;max-width:320px}
-.pad-mode .seg.mini button{height:30px;font-size:13px}
 #airHint{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 24px;pointer-events:none}
 #pad.air #airHint{display:flex}
 #pad.air #hint{display:none}
@@ -451,7 +444,6 @@ body.bed #npSeek::-webkit-slider-runnable-track{background:linear-gradient(to ri
 #volSlider::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px;transition:transform .35s var(--spring)}
 #volSlider:active::-webkit-slider-thumb{transform:scale(1.22)}
 body.bed #volSlider::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--label) 0 var(--p),var(--gray-2) var(--p) 100%)}
-.pad-mode{padding-bottom:8px}
 #pad{margin:0 16px;transition:box-shadow .35s var(--ease)}
 body.bed #pad.active{box-shadow:var(--hairline),inset 0 0 0 1px var(--sep)}
 #hint{inset:auto 0 20px}
@@ -531,9 +523,6 @@ body.bed .badge{box-shadow:none;filter:saturate(.5) brightness(.8)}
 @media (prefers-reduced-motion: reduce){
 #uploads .up-bar i{animation:none!important}
 }
-#miniPad{overflow:hidden}
-#miniPad.active{box-shadow:var(--hairline),inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 0 34px -14px color-mix(in srgb,var(--accent) 70%,transparent)}
-#miniPad .ripple{z-index:1}
 @media (orientation: landscape) and (max-height: 540px){
 #tabs button{border-radius:12px;transition:color .2s var(--ease),background-color .35s var(--ease)}
 #v-remote{display:grid;column-count:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:start;overflow-x:hidden;padding-bottom:10px;grid-template-areas:"np dpad" "ctx dpad" "tr pills" "tr snd"}
@@ -585,7 +574,7 @@ body.bed{--accent-fill:#ff7a45;--on-accent:#1a0a05;--label-2:rgba(255,138,92,.75
 .badge,.btn-primary,.icon-btn.on,.sk.mod.on,.chip-btn.on,.ctx-btn.accent,.pill.accent,.shot-btn.accent{background-color:var(--accent-fill);color:var(--on-accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .kk:focus-visible,.sk:focus-visible,.d:focus-visible,.mb:focus-visible,.tile:focus-visible,.row-btn:focus-visible{outline-offset:-3px}
-#pad:focus-visible,#miniPad:focus-visible{outline-offset:-4px}
+#pad:focus-visible{outline-offset:-4px}
 input[type=range]:focus-visible{outline-offset:6px;border-radius:8px}
 .sheet:focus{outline:none}
 .pin-boxes input:focus-visible{outline:none}
@@ -639,7 +628,7 @@ body.bed{--sep:rgba(255,138,92,.6);--label-2:rgba(255,138,92,.9);--label-3:rgba(
 #tvFound .set-row b{font-weight:600}
 .tv-head .pill{flex:none;width:44px;height:44px;padding:0;justify-content:center}
 .tv-type .pill{flex:none;padding:0 16px}
-body.tv-target #pad,body.tv-target #miniPad{box-shadow:inset 0 0 0 1.5px var(--accent)}
+body.tv-target #pad{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .dev-btn{display:flex;align-items:center;gap:7px;min-width:0;color:inherit;background:none;padding:0;text-align:left;-webkit-tap-highlight-color:transparent;transition:opacity var(--dur-med) var(--ease)}
 .dev-btn:active{opacity:.6}
 .dev-btn #conn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -665,7 +654,7 @@ body.tv-target #pad,body.tv-target #miniPad{box-shadow:inset 0 0 0 1.5px var(--a
 .tap-hint{box-shadow:none;animation:none}
 .air-ring{background:none}
 #pad.pointing .air-ring{box-shadow:none}
-#np,.volume,#ctx,.card-list,.list,#dpad,#tvDpad,#tvPad,.pill,.mb,#typer,#clipText,.power-grid .pw,.timer-now,#hud,.searchbar,#pad,#miniPad,.out-row,.mix-row,.guide-steps li,#offline .box{background-image:none}
+#np,.volume,#ctx,.card-list,.list,#dpad,#tvDpad,#tvPad,.pill,.mb,#typer,#clipText,.power-grid .pw,.timer-now,#hud,.searchbar,#pad,.out-row,.mix-row,.guide-steps li,#offline .box{background-image:none}
 .sheet{box-shadow:0 -1px 0 var(--line),0 -24px 60px rgba(0,0,0,.5);background-image:none}
 #tabs{background-image:none}
 html,body{font:var(--t-body)}
@@ -754,8 +743,6 @@ body.offline .status #dot{background:var(--red)}
 }
 #v-remote{gap:var(--space-3)}
 #dpad,#tvDpad{width:min(62vw,236px)}
-.pad-mode{display:flex;align-items:center;gap:var(--space-2);padding-right:var(--space-4)}
-.pad-mode .seg{flex:1}
 .pad-help{flex:none;width:36px;height:36px;font:var(--t-row);color:var(--label-2)}
 #pad{border-radius:var(--r);background-color:var(--surface);box-shadow:none}
 #pad.active{box-shadow:inset 0 0 0 1px var(--line)}
@@ -773,7 +760,6 @@ body.offline .status #dot{background:var(--red)}
 .sk{background:none;color:var(--label-2);font:var(--t-sub);font-weight:500}
 .sk.down{background:var(--gray);transform:none}
 .sk.mod.on{background:var(--accent-fill,var(--accent));color:var(--on-accent,#fff)}
-#miniPad{background-color:var(--surface);box-shadow:none;border-radius:var(--r-s)}
 .tile-icon{background:var(--c,var(--surface-2));background-image:none;box-shadow:none;text-shadow:none;border-radius:16px;font-weight:700;color:#fff}
 .tile-icon.has-logo svg{width:54%;height:54%;display:block}
 .tile-icon.mini{border-radius:10px}
@@ -1062,3 +1048,13 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .tv-sheet .tv-type{margin-bottom:8px}
 .tv-sheet .tv-type input,.tv-sheet .pill:not(.accent){background-color:var(--surface-2)}
 #tvPadSheet #tvPad{height:min(44vh,300px);margin-bottom:12px;background-color:var(--surface-2)}
+
+/* task8 */
+:root:is([data-mode=light],[data-theme=light]){--label-3:rgba(60,60,67,.72);--red:#c40012}
+#pmenu .danger,.btn-secondary,.alert-btns .danger,.err{color:color-mix(in srgb,var(--red) 80%,var(--label))}
+.kk.space{color:var(--label)}
+.seg button::after{inset:-5px 0}
+.seg.small button::after,.seg.mini button::after{inset:-7px 0}
+.icon-btn:active{transform:scale(.96)}
+.t.down{transform:scale(.96)}
+.tile.down{transform:scale(.96)}
