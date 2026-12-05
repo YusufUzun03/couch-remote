@@ -16,8 +16,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 const GAMES: [(&str, &[&str]); 4] = [
     ("cs2", &["cs2.exe"]),
     ("valorant", &["valorant-win64-shipping.exe", "valorant.exe", "riotclientux.exe"]),
-    ("lol", &["leagueclientux.exe", "leagueclient.exe"]),
-    ("tft", &["leagueclientux.exe", "leagueclient.exe"]), // aynı istemci, kabul butonu başka yerde olabilir: ayrı nokta
+    ("lol", &["leagueclientux.exe", "leagueclient.exe", "leagueclientuxrender.exe"]),
+    ("tft", &["leagueclientux.exe", "leagueclient.exe", "leagueclientuxrender.exe"]), // aynı istemci, kabul butonu başka yerde olabilir: ayrı nokta
 ];
 
 const MIN_SIDE: i32 = 300; // küçük yardımcı pencereleri ele
@@ -37,8 +37,11 @@ fn find_by_exe(exes: &[&str]) -> Option<HWND> {
     }
     unsafe extern "system" fn each(h: HWND, lparam: LPARAM) -> BOOL {
         let c = unsafe { &mut *(lparam.0 as *mut Ctx) };
+        // simge durumundaki pencerenin ölçüsü küçük çıkar: ona geniş alan say, öne gelince gerçek ölçü alınır
+        let iconic = unsafe { IsIconic(h) }.as_bool();
+        let size = if iconic { Some((0, 0, 1920, 1080)) } else { rect_of(h) };
         if unsafe { IsWindowVisible(h) }.as_bool()
-            && let Some((_, _, w, hh)) = rect_of(h)
+            && let Some((_, _, w, hh)) = size
         {
             let area = w as i64 * hh as i64;
             if c.best.is_none_or(|(a, _)| area > a) && c.exes.contains(&crate::context::exe_of(h).as_str()) {
