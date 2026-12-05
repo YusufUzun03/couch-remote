@@ -755,6 +755,7 @@ const P = [
   [`Ajanına dokun.`, `Tap your agent.`],
   [`Kilitle düğmesine dokun.`, `Tap the Lock In button.`],
   [`Devam`, `Next`],
+  [`Oyun yönetici olarak çalışıyor: CouchRemote'u yönetici olarak başlat`, `The game runs as administrator: start CouchRemote as administrator`],
   [`Oyun`, `Game`],
   [`Oyun penceresi`, `Game window`],
   [`Teamfight Tactics`, `Teamfight Tactics`],

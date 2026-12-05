@@ -4,12 +4,14 @@
 use crate::screenshot::{capture_rect, Shot};
 use std::time::Duration;
 use windows::core::BOOL;
-use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, POINT, RECT};
+use windows::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_VIRTUALDESK, MOUSEINPUT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowRect, IsIconic, IsWindowVisible, SetCursorPos, SM_CXVIRTUALSCREEN,
+    EnumWindows, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetCursorPos, SM_CXVIRTUALSCREEN,
     SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
 };
 
@@ -109,9 +111,38 @@ fn click() {
     unsafe { SendInput(&[mk(MOUSEEVENTF_LEFTUP)], std::mem::size_of::<INPUT>() as i32) };
 }
 
+fn token_elevated(process: HANDLE) -> bool {
+    unsafe {
+        let mut tok = HANDLE::default();
+        if OpenProcessToken(process, TOKEN_QUERY, &mut tok).is_err() {
+            return false;
+        }
+        let mut e = TOKEN_ELEVATION::default();
+        let mut len = 0u32;
+        let ok = GetTokenInformation(tok, TokenElevation, Some(&mut e as *mut _ as *mut _), std::mem::size_of::<TOKEN_ELEVATION>() as u32, &mut len).is_ok();
+        let _ = CloseHandle(tok);
+        ok && e.TokenIsElevated != 0
+    }
+}
+
+/// UIPI: yönetici olarak çalışan pencereye yönetici olmayan süreç girdi gönderemez (Riot oyunları böyle çalışır)
+fn blocked_by_uipi(h: HWND) -> bool {
+    unsafe {
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        let Ok(p) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { return false };
+        let target = token_elevated(p);
+        let _ = CloseHandle(p);
+        target && !token_elevated(GetCurrentProcess())
+    }
+}
+
 /// Pencerenin noktalarına sırayla tıklar (Valorant: ajan, sonra Kilitle), imleci eski yerine döndürür
 pub fn accept(game: &str, pts: &[(f64, f64)]) -> Result<(), &'static str> {
     let h = find(game).ok_or("Oyun penceresi bulunamadı")?;
+    if blocked_by_uipi(h) {
+        return Err("Oyun yönetici olarak çalışıyor: CouchRemote'u yönetici olarak başlat");
+    }
     focus(h);
     let rect = rect_of(h).ok_or("Oyun penceresi bulunamadı")?;
     let mut old = POINT::default();
