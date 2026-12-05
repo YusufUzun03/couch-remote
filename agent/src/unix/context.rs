@@ -1,4 +1,4 @@
-//! Öndeki uygulama profili (Netflix/YouTube/Spotify…). Linux/X11: xdotool + xprop. macOS: henüz yok ("none").
+//! Öndeki uygulama profili (Netflix/YouTube/Spotify…). Linux/X11: xdotool + xprop. macOS: osascript (System Events; başlık için Erişilebilirlik izni gerekir). Pencere kimliği macOS'ta süreç kimliğidir.
 use crate::util::out;
 use crate::events::Events;
 use crate::sync::LockExt;
@@ -10,16 +10,34 @@ pub type Window = u64;
 
 static MEDIA_WINDOW: Mutex<Option<(Window, &'static str)>> = Mutex::new(None);
 
+pub(crate) fn osa(script: &str) -> Option<String> {
+    out("osascript", &["-e", script])
+}
+
+fn mac_proc(w: Window) -> String {
+    format!("first process whose unix id is {w}")
+}
+
 pub(crate) fn active_window() -> Option<Window> {
+    if cfg!(target_os = "macos") {
+        return osa("tell application \"System Events\" to get unix id of first process whose frontmost is true")?.parse().ok();
+    }
     out("xdotool", &["getactivewindow"])?.parse().ok()
 }
 
 pub(crate) fn title_of(w: Window) -> String {
+    if cfg!(target_os = "macos") {
+        return osa(&format!("tell application \"System Events\" to get name of window 1 of ({})", mac_proc(w))).unwrap_or_default();
+    }
     out("xdotool", &["getwindowname", &w.to_string()]).unwrap_or_default()
 }
 
 /// Program adı küçük harfle (ör. "spotify"); Windows'taki ".exe" yok, profil eşlemesi bunu da bilir
 pub(crate) fn exe_of(w: Window) -> String {
+    if cfg!(target_os = "macos") {
+        let comm = out("ps", &["-p", &w.to_string(), "-o", "comm="]).unwrap_or_default();
+        return comm.rsplit('/').next().unwrap_or("").trim().to_lowercase();
+    }
     let pid = out("xdotool", &["getwindowpid", &w.to_string()]).unwrap_or_default();
     std::fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default().trim().to_lowercase()
 }
@@ -51,6 +69,9 @@ pub fn foreground_profile() -> &'static str {
 }
 
 pub fn foreground_fullscreen() -> bool {
+    if cfg!(target_os = "macos") {
+        return active_window().and_then(|w| osa(&format!("tell application \"System Events\" to get value of attribute \"AXFullScreen\" of window 1 of ({})", mac_proc(w)))).is_some_and(|v| v == "true");
+    }
     active_window().is_some_and(|w| out("xprop", &["-id", &w.to_string(), "_NET_WM_STATE"]).is_some_and(|s| s.contains("_NET_WM_STATE_FULLSCREEN")))
 }
 
@@ -77,6 +98,11 @@ pub fn start(events: Arc<Events>) {
 }
 
 pub fn bring_to_front(w: Window) {
+    if cfg!(target_os = "macos") {
+        osa(&format!("tell application \"System Events\" to set frontmost of ({}) to true", mac_proc(w)));
+        std::thread::sleep(Duration::from_millis(80));
+        return;
+    }
     out("xdotool", &["windowactivate", &w.to_string()]);
     std::thread::sleep(Duration::from_millis(80));
 }
@@ -96,5 +122,8 @@ pub fn focus_media(want: Option<&str>) -> bool {
 }
 
 pub fn find_window(want: &str) -> Option<Window> {
+    if cfg!(target_os = "macos") {
+        return crate::winlist::list().into_iter().map(|w| w.id as Window).find(|w| window_profile(*w) == want);
+    }
     out("xdotool", &["search", "--onlyvisible", "--name", "."])?.lines().filter_map(|l| l.trim().parse().ok()).find(|w| window_profile(*w) == want)
 }
