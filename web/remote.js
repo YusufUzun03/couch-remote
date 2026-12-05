@@ -19,7 +19,7 @@ for (const el of document.querySelectorAll('[data-combo]')) {
 }
 for (const el of document.querySelectorAll('[data-media]')) {
   pressFeedback(el);
-  el.addEventListener('click', () => sendJson({ type: 'media', action: el.dataset.media }));
+  el.addEventListener('click', () => sendJson({ type: 'media', action: el.dataset.media, session: media.id }));
 }
 for (const el of document.querySelectorAll('[data-seekby]')) {
   pressFeedback(el);
@@ -85,16 +85,75 @@ function applyTint(src) {
   img.src = src;
 }
 
+// Several players can be open at once: the main card shows one (pinned by tapping a row, else Windows' pick),
+// the rest are compact rows underneath. Covers are cached per session id because broadcasts omit unchanged ones.
+const thumbs = new Map();
+let sessions = [];
+let pinned = null;
+let shownThumbId = null;
+
 export function onMedia(m) {
-  if ('thumb' in m) {
-    if (m.thumb) $('npThumb').src = m.thumb;
+  const { others = [], ...cur } = m;
+  if ('thumb' in cur) thumbs.set(cur.id, cur.thumb);
+  for (const o of others) if ('thumb' in o) thumbs.set(o.id, o.thumb);
+  sessions = cur.active ? [cur, ...others] : [];
+  for (const id of thumbs.keys()) if (!sessions.some((s) => s.id === id)) thumbs.delete(id);
+  if (!sessions.some((s) => s.id === pinned)) pinned = null;
+  media = sessions.find((s) => s.id === pinned) || sessions[0] || cur;
+  if (sessions.length) media = { ...media, active: true };
+  const src = thumbs.get(media.id) || '';
+  const key = `${media.id}|${src.length}`;
+  if (key !== shownThumbId) {
+    shownThumbId = key;
+    if (src) $('npThumb').src = src;
     else $('npThumb').removeAttribute('src');
-    applyTint(m.thumb || '');
+    applyTint(src);
   }
-  media = m;
   mediaAt = performance.now();
+  renderMore();
   renderMedia();
   syncMediaTimer();
+}
+
+function renderMore() {
+  const rest = sessions.filter((s) => s.id !== media.id);
+  const box = $('npMore');
+  box.hidden = !rest.length;
+  box.replaceChildren(
+    ...rest.map((s) => {
+      const row = document.createElement('div');
+      row.className = 'np-row';
+      row.tabIndex = 0;
+      const img = document.createElement('img');
+      img.alt = '';
+      const src = thumbs.get(s.id);
+      if (src) img.src = src;
+      const text = document.createElement('div');
+      text.className = 'np-row-text';
+      const b = document.createElement('b');
+      b.textContent = s.title || tl('Başlıksız');
+      const small = document.createElement('small');
+      small.textContent = `${s.app || ''} · ${tl(s.playing ? 'çalıyor' : 'duraklatıldı')}`;
+      text.append(b, small);
+      const btn = document.createElement('button');
+      btn.setAttribute('aria-label', tl(s.playing ? 'Duraklat' : 'Oynat'));
+      btn.innerHTML = `<svg class="ic"><use href="#i-${s.playing ? 'pause' : 'play'}"/></svg>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        haptic();
+        sendJson({ type: 'media', action: 'playpause', session: s.id });
+      });
+      const swap = () => {
+        pinned = s.id;
+        haptic();
+        onMedia({ ...sessions[0], others: sessions.slice(1) });
+      };
+      row.addEventListener('click', swap);
+      row.addEventListener('keydown', (e) => e.key === 'Enter' && swap());
+      row.append(img, text, btn);
+      return row;
+    }),
+  );
 }
 
 // PC her saniye konum gönderir; arada çalıyorsa geçen süre eklenerek akıcı gösterilir
@@ -143,7 +202,7 @@ seek.addEventListener('input', () => {
   seek.style.setProperty('--p', `${(Number(seek.value) / Number(seek.max)) * 100}%`);
 });
 seek.addEventListener('change', () => {
-  sendJson({ type: 'media', action: 'seek', value: Number(seek.value) });
+  sendJson({ type: 'media', action: 'seek', value: Number(seek.value), session: media.id });
   media.position = Number(seek.value);
   mediaAt = performance.now();
   seeking = false;
@@ -404,7 +463,7 @@ function renderFullscreenPill() {
 // ±10 sn: uygulamanın kendi tuşu varsa (ör. YouTube j / l) ona gider, yoksa genel medya kontrolüne
 function seekBy(sec) {
   const k = PROFILES[currentProfile]?.seek?.[sec < 0 ? 'back' : 'fwd'];
-  if (!k) return sendJson({ type: 'media', action: 'seekby', value: sec });
+  if (!k) return sendJson({ type: 'media', action: 'seekby', session: media.id, value: sec });
   return sendJson(
     k.key
       ? { type: 'key', key: k.key, mods: k.mods || [], profile: currentProfile }

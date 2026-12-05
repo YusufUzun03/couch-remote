@@ -57,7 +57,8 @@ export function startDemo() {
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (k !== 'target' && k !== 'recent') setItem.call(this, k, v); };
 
-  const media = { type: 'media', active: true, playing: true, title: 'Ocean Drive', artist: 'Demo Artist', app: 'Spotify', position: 42, duration: 214, thumb: cover() };
+  const media = { type: 'media', active: true, id: 'spotify', playing: true, title: 'Ocean Drive', artist: 'Demo Artist', app: 'Spotify', position: 42, duration: 214, thumb: cover() };
+  const yt = { id: 'chrome', active: true, playing: true, title: 'Lo-fi Beats to Study To', artist: 'Chill Channel', app: 'YouTube', position: 300, duration: 3600, thumb: cover() };
   let mediaAt = performance.now();
   const volume = { type: 'volume', level: 0.42, muted: false };
   const devices = [{ id: 'spk', name: 'Speakers (Realtek Audio)', default: true }, { id: 'hp', name: 'Headphones (Bluetooth)', default: false }];
@@ -83,7 +84,7 @@ export function startDemo() {
     media.position = pos();
     Object.assign(media, patch);
     mediaAt = performance.now();
-    later({ ...media });
+    later({ ...media, others: [{ ...yt }] });
   };
   const sendMixer = () => later({ type: 'mixer', apps: mixer.map((a) => ({ ...a })) });
   const sendDevices = () => later({ type: 'audio-devices', devices: devices.map((d) => ({ ...d })) });
@@ -93,7 +94,8 @@ export function startDemo() {
   function answer(m) {
     switch (m.type) {
       case 'media':
-        if (m.action === 'playpause') sendMedia({ playing: !media.playing });
+        if (m.session === 'chrome') { yt.playing = !yt.playing; sendMedia({}); }
+        else if (m.action === 'playpause') sendMedia({ playing: !media.playing });
         else if (m.action === 'next' || m.action === 'prev') sendMedia({ position: 0 });
         else if (m.action === 'seek') sendMedia({ position: Number(m.value) || 0 });
         else if (m.action === 'seekby') sendMedia({ position: Math.max(0, pos() + (Number(m.value) || 0)) });
@@ -175,7 +177,7 @@ export function startDemo() {
   show('main');
   showView('pad');
   setConn('ok', tl('Demo'));
-  for (const m of [{ ...media }, { ...volume }, { type: 'context', profile: 'spotify', fullscreen: false }, { type: 'timer', active: false }]) emit(m);
+  for (const m of [{ ...media, others: [{ ...yt }] }, { ...volume }, { type: 'context', profile: 'spotify', fullscreen: false }, { type: 'timer', active: false }]) emit(m);
   sendDevices();
   sendMixer();
   sendTvs(); // app.js loads tv.js for a non-empty list

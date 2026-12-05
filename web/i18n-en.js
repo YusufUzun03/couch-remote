@@ -494,6 +494,8 @@ const P = [
   [`Geri sar`, `Rewind`],
   [`Oynat`, `Play`],
   [`Duraklat`, `Pause`],
+  [`çalıyor`, `playing`],
+  [`duraklatıldı`, `paused`],
   [`İleri sar`, `Fast forward`],
   [`TV ses seviyesi`, `TV volume`],
   [`Ses −`, `Vol −`],
