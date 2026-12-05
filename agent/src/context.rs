@@ -30,7 +30,8 @@ pub(crate) fn title_of(hwnd: HWND) -> String {
     String::from_utf16_lossy(&buf[..n.max(0) as usize])
 }
 
-pub(crate) fn exe_of(hwnd: HWND) -> String {
+/// Full path of the program that owns the window ("" when it cannot be read)
+pub(crate) fn exe_path_of(hwnd: HWND) -> String {
     unsafe {
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
@@ -42,8 +43,12 @@ pub(crate) fn exe_of(hwnd: HWND) -> String {
         if !ok {
             return String::new();
         }
-        String::from_utf16_lossy(&path[..len as usize]).rsplit('\\').next().unwrap_or("").to_lowercase()
+        String::from_utf16_lossy(&path[..len as usize])
     }
+}
+
+pub(crate) fn exe_of(hwnd: HWND) -> String {
+    exe_path_of(hwnd).rsplit('\\').next().unwrap_or("").to_lowercase()
 }
 
 /// Başlık ve program adından profil

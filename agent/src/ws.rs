@@ -512,6 +512,11 @@ fn command(app: &Arc<App>, device_id: &str, text: &str) -> Option<String> {
             let id = m["id"].as_str().unwrap_or("");
             return Some(json!({ "type": "game-art", "id": id, "art": crate::launcher::game_art(id) }).to_string());
         }
+        // ---- program/oyun simgesi (Windows kabuk simgesi, küçük PNG); kimlik PC'nin kendi listelerinden çözülür
+        "icon" => {
+            let id = m["id"].as_str().filter(|i| i.len() < 100).unwrap_or("");
+            return Some(json!({ "type": "icon", "id": id, "icon": app.launcher.icon(id) }).to_string());
+        }
         "mixer" => {
             if let Some(id) = m["id"].as_str().filter(|i| !i.is_empty() && i.len() < 100) {
                 let level = m["level"].as_f64().filter(|l| l.is_finite()).map(|l| l.clamp(0.0, 1.0) as f32);

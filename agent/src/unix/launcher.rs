@@ -147,6 +147,11 @@ impl Launcher {
         json!({ "type": "apps", "catalog": catalog, "installed": installed, "games": [], "browser": if chrome { "Chrome'da" } else { "varsayılan tarayıcıda" }, "chrome": chrome })
     }
 
+    /// No shell icons off Windows: the phone shows initials
+    pub fn icon(&self, _id: &str) -> Option<String> {
+        None
+    }
+
     pub fn launch(&self, id: &str) -> Option<(String, bool)> {
         if let Some(e) = CATALOG.iter().find(|e| e.id == id) {
             let ok = match &e.target {

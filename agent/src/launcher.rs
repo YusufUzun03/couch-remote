@@ -130,6 +130,8 @@ fn scan_start_menu() -> Vec<InstalledApp> {
         scan_dir(&root, &mut apps, 0);
     }
     apps.extend(uwp_apps());
+    let game_names: Vec<String> = shortcut_games().into_iter().map(|g| g.name.to_lowercase()).collect();
+    apps.retain(|a| !game_names.contains(&a.name.to_lowercase()));
     // Aynı ad hem kısayol hem Mağaza uygulaması olarak varsa kısayol kalır
     apps.sort_by_key(|a| (a.name.to_lowercase(), a.uwp));
     apps.dedup_by(|a, b| a.name.eq_ignore_ascii_case(&b.name));
@@ -206,6 +208,8 @@ struct Game {
     store: &'static str,
     /// Açma adresi (steam://rungameid/…, com.epicgames.launcher://…); sadece bu dosyada kurulur
     uri: String,
+    /// File whose shell icon stands in for cover art (Epic: the game exe; Start menu games: the shortcut)
+    icon: Option<String>,
 }
 
 const GAMES_CACHE_FOR: Duration = Duration::from_secs(120);
@@ -220,6 +224,7 @@ fn games() -> Vec<Game> {
     }
     let mut all = steam_games();
     all.extend(epic_games());
+    all.extend(shortcut_games());
     all.sort_by_key(|g| g.name.to_lowercase());
     *cache = Some((Instant::now(), all.clone()));
     all
@@ -305,6 +310,7 @@ fn steam_game_from_manifest(text: &str) -> Option<Game> {
         name: name.to_string(),
         store: "steam",
         uri: format!("steam://rungameid/{appid}"),
+        icon: None,
     })
 }
 
@@ -331,7 +337,46 @@ fn epic_game_from_manifest(json: &str) -> Option<Game> {
         name: name.to_string(),
         store: "epic",
         uri: format!("com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true"),
+        icon: match (v["InstallLocation"].as_str(), v["LaunchExecutable"].as_str()) {
+            (Some(dir), Some(exe)) if !exe.contains("..") => Some(format!("{}\\{}", dir.trim_end_matches(['\\', '/']), exe.replace('/', "\\"))),
+            _ => None,
+        },
     })
+}
+
+/// Start menu folders that hold a publisher's games (Riot: VALORANT, League of Legends, Teamfight Tactics).
+/// Their shortcuts become game cards, with the shortcut's own icon, instead of plain list rows.
+const GAME_FOLDERS: [&str; 3] = ["Riot Games", "Blizzard Entertainment", "Rockstar Games"];
+
+fn is_game_launcher_name(name: &str) -> bool {
+    let n = name.to_lowercase();
+    ["client", "launcher", "istemci", "uninstall", "kaldır", "support", "crash"].iter().any(|w| n.contains(w))
+}
+
+fn start_menu_roots() -> Vec<PathBuf> {
+    ["ProgramData", "APPDATA"].iter().filter_map(std::env::var_os).map(|p| PathBuf::from(p).join(r"Microsoft\Windows\Start Menu\Programs")).collect()
+}
+
+fn shortcut_games() -> Vec<Game> {
+    let mut out: Vec<Game> = Vec::new();
+    for root in start_menu_roots() {
+        for folder in GAME_FOLDERS {
+            let Ok(dir) = std::fs::read_dir(root.join(folder)) else { continue };
+            for e in dir.flatten() {
+                let p = e.path();
+                let name = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+                if !p.extension().is_some_and(|x| x.eq_ignore_ascii_case("lnk")) || name.is_empty() || is_game_launcher_name(&name) {
+                    continue;
+                }
+                let path = p.to_string_lossy().into_owned();
+                if out.iter().any(|g| g.name.eq_ignore_ascii_case(&name)) {
+                    continue;
+                }
+                out.push(Game { id: short_id("lnk:", &path), name, store: "shortcut", uri: path.clone(), icon: Some(path) });
+            }
+        }
+    }
+    out
 }
 
 pub struct Launcher {
@@ -370,7 +415,7 @@ impl Launcher {
             })
             .collect();
         let installed = self.with_apps(|apps| apps.iter().map(|a| json!({ "id": a.id, "name": a.name })).collect::<Vec<_>>());
-        let games: Vec<Value> = games().iter().map(|g| json!({ "id": g.id, "name": g.name, "store": g.store })).collect();
+        let games: Vec<Value> = games().iter().map(|g| json!({ "id": g.id, "name": g.name, "store": g.store, "icon": g.icon.is_some() })).collect();
         json!({ "type": "apps", "catalog": catalog, "installed": installed, "games": games, "browser": if chrome_path().is_some() { "Chrome'da" } else { "varsayılan tarayıcıda" }, "chrome": chrome_path().is_some() })
     }
 
@@ -397,7 +442,7 @@ impl Launcher {
             log!("Başlatıldı: {} ({})", e.name, if ok { "ok" } else { "başarısız" });
             return ok.then(|| (e.name.to_string(), e.media));
         }
-        if id.starts_with("steam:") || id.starts_with("epic:") {
+        if id.starts_with("steam:") || id.starts_with("epic:") || id.starts_with("lnk:") {
             let g = games().into_iter().find(|g| g.id == id)?;
             let ok = shell_open(&g.uri);
             log!("Oyun başlatıldı: {} ({})", g.name, if ok { "ok" } else { "başarısız" });
@@ -408,6 +453,19 @@ impl Launcher {
         let ok = shell_open(&path);
         log!("Başlatıldı: {name} ({})", if ok { "ok" } else { "başarısız" });
         ok.then_some((name, false))
+    }
+
+    /// Shell icon (PNG data: URL) for an id from this agent's own lists: a game, a Start menu app, or "exe:<name>"
+    /// for a program with an open window. Anything else gets nothing: the phone never names a path.
+    pub fn icon(&self, id: &str) -> Option<String> {
+        let target = if let Some(key) = id.strip_prefix("exe:") {
+            crate::winlist::exe_path(key)?
+        } else if id.contains(':') {
+            games().into_iter().find(|g| g.id == id)?.icon?
+        } else {
+            self.with_apps(|apps| apps.iter().find(|a| a.id == id).map(|a| a.target.clone()))?
+        };
+        crate::shellicon::png(&target)
     }
 
     /// Servis içinde arama (sorgu PC'de kodlanır; telefon adres gönderemez)

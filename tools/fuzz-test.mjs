@@ -114,7 +114,7 @@ check('Fuzz öncesi: kimlik doğrulama ve ping/pong çalışıyor', await aliveE
 // --- 2) JSON: bozuk gövde, derin iç içe, çok büyük değer, yanlış tipler
 {
   const ws = await authed();
-  const types = ['key', 'text', 'combo', 'media', 'launch', 'volume', 'mixer', 'audio-device', 'screenshot', 'clipboard-set', 'game-art',
+  const types = ['key', 'text', 'combo', 'media', 'launch', 'volume', 'mixer', 'audio-device', 'screenshot', 'clipboard-set', 'game-art', 'icon',
     'windows', 'window', 'zoom', 'tv', 'timer', 'power', 'launch-search', 'apps', 'upload-token', 'shortcut-info', 'upload-token', 'wake'];
   const wrong = [123, -1, 1e308, null, true, false, [], [1, 2, 3], {}, { a: { b: { c: 1 } } }, '', '\u0000', '😀'.repeat(50), 'A'.repeat(20000)];
   // Dikkat: aşağıdaki değerlerin hiçbiri "geçerli bir eylemi tetikleyen" değer değildir (string alanlara sayı/dizi/null verilir)

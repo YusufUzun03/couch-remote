@@ -19,6 +19,8 @@ pub struct Win {
     pub title: String,
     pub active: bool,
     pub minimized: bool,
+    /// Lowercase exe name without ".exe": the phone asks for the program icon with it
+    pub key: String,
 }
 
 fn class_of(hwnd: HWND) -> String {
@@ -28,7 +30,7 @@ fn class_of(hwnd: HWND) -> String {
 }
 
 /// Kullanıcının "pencere" dediği şey mi? (görünür, sahipsiz, araç penceresi değil, gizlenmiş/UWP-askıda değil, başlığı var)
-fn eligible(hwnd: HWND, own_pid: u32) -> Option<(String, String)> {
+fn eligible(hwnd: HWND, own_pid: u32) -> Option<(String, String, String)> {
     unsafe {
         if !IsWindowVisible(hwnd).as_bool() {
             return None;
@@ -59,7 +61,7 @@ fn eligible(hwnd: HWND, own_pid: u32) -> Option<(String, String)> {
     let exe = crate::context::exe_of(hwnd);
     let stem = exe.strip_suffix(".exe").unwrap_or(&exe);
     let app = if stem.is_empty() { "Windows".to_string() } else { crate::audio::pretty_name(stem) };
-    Some((app, title))
+    Some((app, title, stem.to_string()))
 }
 
 fn handles() -> Vec<HWND> {
@@ -82,15 +84,15 @@ pub fn list() -> Vec<Win> {
     handles()
         .into_iter()
         .filter_map(|h| {
-            let (app, title) = eligible(h, own)?;
-            Some(Win { id: h.0 as isize, app, title: title.chars().take(160).collect(), active: h == fg, minimized: unsafe { IsIconic(h) }.as_bool() })
+            let (app, title, key) = eligible(h, own)?;
+            Some(Win { id: h.0 as isize, app, title: title.chars().take(160).collect(), active: h == fg, minimized: unsafe { IsIconic(h) }.as_bool(), key })
         })
         .take(MAX_WINDOWS)
         .collect()
 }
 
 pub fn to_json(list: &[Win]) -> Value {
-    json!({ "type": "windows", "windows": list.iter().map(|w| json!({ "id": w.id, "app": w.app, "title": w.title, "active": w.active, "minimized": w.minimized })).collect::<Vec<_>>() })
+    json!({ "type": "windows", "windows": list.iter().map(|w| json!({ "id": w.id, "app": w.app, "title": w.title, "active": w.active, "minimized": w.minimized, "key": w.key })).collect::<Vec<_>>() })
 }
 
 /// focus | minimize | close. Kimlik güncel listede yoksa false
@@ -111,4 +113,13 @@ pub fn act(id: isize, action: &str) -> bool {
         }
     }
     true
+}
+
+/// Full path of a program that has an open window, looked up by `Win::key`
+pub fn exe_path(key: &str) -> Option<String> {
+    let own = unsafe { GetCurrentProcessId() };
+    handles().into_iter().find_map(|h| {
+        let (_, _, k) = eligible(h, own)?;
+        (k == key).then(|| crate::context::exe_path_of(h)).filter(|p| !p.is_empty())
+    })
 }

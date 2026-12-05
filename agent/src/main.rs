@@ -39,6 +39,8 @@ mod certs;
 mod dpapi;
 mod i18n;
 mod icons;
+#[cfg(windows)]
+mod shellicon;
 #[cfg_attr(windows, path = "input.rs")]
 #[cfg_attr(not(windows), path = "unix/input.rs")]
 mod input;

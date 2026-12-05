@@ -695,6 +695,7 @@ dependencies = [
  "image",
  "mime_guess",
  "p256 0.14.0",
+ "png",
  "qrcode",
  "rand 0.10.3",
  "rand_core 0.6.4",
