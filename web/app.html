@@ -15,26 +15,24 @@
 <title>CouchRemote</title>
 </head>
 <body>
-<!-- Açılış animasyonu: kanepe kumandaya dönüşür (app.js bir kez gösterir, sonra kaldırır) -->
+<!-- Açılış animasyonu: ikon çizimi adım adım kurulur (app.js bir kez gösterir, sonra kaldırır) -->
 <div id="splash" aria-hidden="true">
-  <i class="sp-ring"></i>
-  <svg viewBox="0 0 100 100" width="128" height="128">
-    <g class="sp-couch">
-      <rect x="28" y="29" width="44" height="24" rx="8"/>
-      <rect x="23" y="52" width="54" height="16" rx="5"/>
-      <rect class="sp-arm sp-l" x="14" y="42" width="16" height="28" rx="7"/>
-      <rect class="sp-arm sp-r" x="70" y="42" width="16" height="28" rx="7"/>
-      <rect class="sp-leg" x="27" y="69" width="6" height="8" rx="1.5"/>
-      <rect class="sp-leg" x="67" y="69" width="6" height="8" rx="1.5"/>
+  <svg viewBox="0 0 100 100" width="136" height="136">
+    <rect class="sp-tile" width="100" height="100" rx="22"/>
+    <ellipse class="sp-shadow" cx="50" cy="88.5" rx="36" ry="3.2"/>
+    <g class="sp-couch" transform="translate(0 4)">
+      <path class="sp-leg" d="M25 82h5l-.8 6.4h-3.4zM70 82h5l-.8 6.4h-3.4z"/>
+      <rect class="sp-back" x="24" y="43" width="52" height="28" rx="12"/>
+      <rect class="sp-arm sp-l" x="10" y="53" width="17" height="30" rx="8.5"/>
+      <rect class="sp-arm sp-r" x="73" y="53" width="17" height="30" rx="8.5"/>
+      <rect class="sp-seat" x="20" y="64" width="60" height="17" rx="7"/>
     </g>
-    <g class="sp-remote">
-      <rect class="sp-body" x="36" y="12" width="28" height="76" rx="14"/>
-      <circle class="sp-btn sp-b1" cx="50" cy="25" r="3"/>
-      <circle class="sp-btn sp-b2" cx="50" cy="45" r="9"/>
-      <circle class="sp-btn sp-b3" cx="43" cy="66" r="3.4"/>
-      <circle class="sp-btn sp-b4" cx="57" cy="66" r="3.4"/>
-      <rect class="sp-btn sp-b5" x="43" y="75" width="14" height="3.4" rx="1.7"/>
-    </g>
+    <g transform="rotate(22 60 50.5)"><g class="sp-remote">
+      <rect class="sp-body" x="52" y="28" width="16" height="45" rx="8"/>
+      <circle class="sp-btn" cx="60" cy="43.2" r="4.48"/>
+      <circle class="sp-dot" cx="60" cy="56" r="1.6"/>
+    </g></g>
+    <g class="sp-sig" transform="rotate(22 69.93 25.93)"><path class="sp-a1" d="M64.84 22.75A6 6 0 0 1 75.02 22.75" opacity="1"/><path class="sp-a2" d="M59.75 19.57A12 12 0 0 1 80.10 19.57" opacity="0.68"/><path class="sp-a3" d="M54.66 16.39A18 18 0 0 1 85.19 16.39" opacity="0.4"/></g>
   </svg>
   <b class="sp-word">CouchRemote</b>
 </div>
