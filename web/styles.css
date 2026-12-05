@@ -1104,29 +1104,38 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .rf-row .ic{width:22px;height:22px;color:var(--label-2);flex:none}
 .rf-row .rf-ok{color:var(--green)}
 
-/* task14 splash: couch turns into a remote */
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);pointer-events:none;animation:sp-out .45s var(--ease) 2.05s forwards}
+/* Splash: couch settles in, folds into the remote, ring + wordmark, then lifts away (~2.2 s) */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);pointer-events:none;animation:sp-out .5s var(--ease-out) 1.75s forwards}
+#splash>*{grid-area:1/1}
+#splash svg{overflow:visible;animation:sp-lift .5s var(--ease-out) 1.75s forwards}
 #splash rect,#splash circle{transform-box:fill-box;transform-origin:center}
-#splash .sp-couch rect{fill:var(--accent)}
+#splash .sp-couch rect{fill:var(--accent);opacity:0;animation:sp-rise .7s var(--ease-out) forwards}
+#splash .sp-couch rect:nth-child(1){animation-delay:.08s}
+#splash .sp-couch rect:nth-child(2){animation-delay:.16s}
+#splash .sp-arm{animation:sp-rise .7s var(--ease-out) .24s forwards,sp-arm-l .5s cubic-bezier(.4,0,.2,1) .9s forwards}
+#splash .sp-arm.sp-r{animation-name:sp-rise,sp-arm-r}
+#splash .sp-couch{transform-origin:50px 50px;animation:sp-couch-out .5s cubic-bezier(.4,0,.2,1) .9s forwards}
+#splash .sp-leg{animation:sp-rise .7s var(--ease-out) .32s forwards,sp-fade .3s var(--ease) .95s forwards}
 #splash .sp-body{fill:var(--accent)}
 #splash .sp-btn{fill:var(--on-accent);opacity:0}
-#splash .sp-couch{transform-origin:50px 50px;animation:sp-couch-in .5s var(--spring) both,sp-couch-out .5s var(--ease) .85s forwards}
-#splash .sp-arm{animation:sp-arm-l .5s var(--ease) .85s forwards}
-#splash .sp-arm.sp-r{animation-name:sp-arm-r}
-#splash .sp-leg{animation:sp-fade .3s var(--ease) .85s forwards}
-#splash .sp-remote{transform-origin:50px 50px;opacity:0;animation:sp-remote-in .6s var(--spring) 1.05s forwards}
-#splash .sp-b1{animation:sp-pop .35s var(--spring) 1.55s forwards}
-#splash .sp-b2{animation:sp-pop .35s var(--spring) 1.62s forwards}
-#splash .sp-b3{animation:sp-pop .35s var(--spring) 1.69s forwards}
-#splash .sp-b4{animation:sp-pop .35s var(--spring) 1.74s forwards}
-#splash .sp-b5{animation:sp-pop .35s var(--spring) 1.8s forwards}
-@keyframes sp-couch-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
-@keyframes sp-couch-out{to{opacity:0;transform:scale(.55)}}
+#splash .sp-remote{transform-origin:50px 50px;opacity:0;animation:sp-remote-in .7s var(--ease-out) 1.05s forwards}
+#splash .sp-b1{animation:sp-pop .4s var(--spring-soft) 1.45s forwards}
+#splash .sp-b2{animation:sp-pop .4s var(--spring-soft) 1.5s forwards}
+#splash .sp-b3{animation:sp-pop .4s var(--spring-soft) 1.55s forwards}
+#splash .sp-b4{animation:sp-pop .4s var(--spring-soft) 1.58s forwards}
+#splash .sp-b5{animation:sp-pop .4s var(--spring-soft) 1.62s forwards}
+#splash .sp-ring{width:128px;height:128px;border-radius:50%;box-shadow:0 0 0 1.5px var(--accent);opacity:0;animation:sp-ring 1s var(--ease-out) 1.1s forwards}
+#splash .sp-word{transform:translateY(96px);font:var(--t-headline);letter-spacing:.02em;color:var(--label);opacity:0;animation:sp-word .6s var(--ease-out) 1.4s forwards,sp-lift .5s var(--ease-out) 1.75s forwards}
+@keyframes sp-rise{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes sp-couch-out{to{opacity:0;transform:scale(.6)}}
 @keyframes sp-arm-l{to{transform:translateX(12px)}}
 @keyframes sp-arm-r{to{transform:translateX(-12px)}}
 @keyframes sp-fade{to{opacity:0;transform:translateY(-4px)}}
-@keyframes sp-remote-in{from{opacity:0;transform:scale(.55) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes sp-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes sp-remote-in{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sp-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes sp-ring{from{opacity:.55;transform:scale(.5)}to{opacity:0;transform:scale(2.4)}}
+@keyframes sp-word{from{opacity:0;transform:translateY(104px);letter-spacing:.14em}to{opacity:1;transform:translateY(96px);letter-spacing:.02em}}
+@keyframes sp-lift{to{opacity:0;transform:scale(1.08)}}
 @keyframes sp-out{to{opacity:0;visibility:hidden}}
 
 /* task15 feel: shared press feedback (zero specificity, so existing per-element rules still win) */
