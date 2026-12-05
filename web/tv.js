@@ -226,7 +226,7 @@ export function initTv({ $, sendJson, toast, haptic, tl, openSheet, closeSheets,
   };
   $('tvSetup').onclick = () => openTvSheet();
   // Less frequent TV controls open in sheets so the remote screen stays short
-  for (const [btn, sheet] of [['tvInputsBtn', 'tvInputSheet'], ['tvTypeBtn', 'tvTypeSheet'], ['tvPadBtn', 'tvPadSheet']]) {
+  for (const [btn, sheet] of [['tvInputsBtn', 'tvInputSheet'], ['tvTypeBtn', 'tvTypeSheet'], ['tvPadBtn', 'tvPadSheet'], ['tvAppsBtn', 'tvAppsSheet']]) {
     pressFeedback($(btn));
     $(btn).onclick = () => openSheet(sheet);
   }

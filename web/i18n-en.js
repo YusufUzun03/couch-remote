@@ -709,6 +709,8 @@ const P = [
   [`Ağı Özel yap`, `Make network Private`],
   [`Ayarlar otomatik yedekten geri yüklendi (ayar dosyası silinmiş ya da bozulmuştu). Telefonlar genellikle yeniden kurulum yapmadan çalışır; bağlanamayan olursa o telefonda "Telefonu bağla" adımlarını yinele.`, `Settings were restored from the automatic backup (the settings file had been deleted or corrupted). Phones usually keep working without setup; if one cannot connect, repeat the "Connect your phone" steps on it.`],
   [`Ayar dosyası bu Windows kullanıcısına ait olmadığı için sıfırlandı ve güvenlik sertifikası yenilendi. Her telefonda eski CouchRemote profilini silip yeniden kurman gerekir. Daha önce parolalı yedek aldıysan Gelişmiş › Yedek ve kurtarma bölümünden geri yükle.`, `The settings file belonged to another Windows user, so it was reset and the security certificate was renewed. On every phone you need to delete the old CouchRemote profile and set up again. If you made a password-protected backup earlier, restore it from Advanced › Backup and recovery.`],
+  [`Görev yöneticisi`, `Task Manager`],
+  [`Alt+Tab`, `Alt+Tab`],
 ];
 
 export const EN = Object.fromEntries(P);

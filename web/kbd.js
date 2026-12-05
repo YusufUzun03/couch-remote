@@ -283,3 +283,18 @@ typer.addEventListener('input', () => {
   typed = cur;
   if (sentinelGone || inserted.includes('\n') || typed.length > 400) resetTyper();
 });
+
+// Fixed shortcut chips (no editor)
+const SHORTCUTS = {
+  c: { type: 'combo', char: 'c', mods: ['ctrl'] },
+  v: { type: 'combo', char: 'v', mods: ['ctrl'] },
+  z: { type: 'combo', char: 'z', mods: ['ctrl'] },
+  alttab: { type: 'key', key: 'tab', mods: ['alt'] },
+  taskmgr: { type: 'key', key: 'esc', mods: ['ctrl', 'shift'] },
+};
+for (const b of document.querySelectorAll('#shortcuts [data-sc]')) {
+  b.onclick = () => {
+    haptic();
+    sendJson(SHORTCUTS[b.dataset.sc]);
+  };
+}

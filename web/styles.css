@@ -1058,3 +1058,10 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .icon-btn:active{transform:scale(.96)}
 .t.down{transform:scale(.96)}
 .tile.down{transform:scale(.96)}
+
+/* task9 shortcuts */
+#v-kbd #shortcuts{margin:0;display:flex;gap:8px;overflow-x:auto;flex:none;padding:0 var(--space-4) var(--space-2);scrollbar-width:none}
+#shortcuts .chip-btn{height:44px;border-radius:22px}
+#v-remote #tvAppsBtn[hidden]{display:none}
+#v-remote .trio:has(#tvAppsBtn){flex-wrap:wrap}
+#v-remote #tvAppsBtn{flex:1 1 100%}

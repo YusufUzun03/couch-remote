@@ -249,9 +249,8 @@
           <button class="t" data-tv="pause" aria-label="Duraklat"><svg class="ic"><use href="#i-pause"/></svg></button>
           <button class="t" data-tv="ff" aria-label="İleri sar"><svg class="ic"><use href="#i-ff"/></svg></button>
         </div>
-        <div class="section-title" data-cap="apps">Uygulamalar</div>
-        <div class="chips wrap" id="tvApps" data-cap="apps"></div>
         <div class="trio">
+          <button id="tvAppsBtn" data-cap="apps"><svg class="ic"><use href="#i-grid"/></svg><span>Uygulamalar</span></button>
           <button id="tvTypeBtn"><svg class="ic"><use href="#i-keyboard"/></svg><span>Yaz</span></button>
           <button id="tvPadBtn" data-cap="pointer"><svg class="ic"><use href="#i-touchpad"/></svg><span>İmleç</span></button>
           <button id="tvOff" aria-label="TV'yi kapat"><svg class="ic"><use href="#i-power"/></svg><span>Kapat</span></button>
@@ -323,6 +322,13 @@
     <div class="seg" id="kbdMode">
       <button data-v="keys">Tuşlar</button>
       <button data-v="text">Yazı</button>
+    </div>
+    <div class="chips" id="shortcuts">
+      <button class="chip-btn" data-sc="c">Kopyala</button>
+      <button class="chip-btn" data-sc="v">Yapıştır</button>
+      <button class="chip-btn" data-sc="z">Geri al</button>
+      <button class="chip-btn" data-sc="alttab">Alt+Tab</button>
+      <button class="chip-btn" data-sc="taskmgr">Görev yöneticisi</button>
     </div>
     <textarea id="typer" rows="3" aria-label="Bilgisayara yaz"
       autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="enter"></textarea>
@@ -425,6 +431,12 @@
   <div class="grabber"></div>
   <h3>Girişler</h3>
   <div class="chips wrap" id="tvInputs"></div>
+</section>
+
+<section class="sheet tv-sheet" id="tvAppsSheet" hidden>
+  <div class="grabber"></div>
+  <h3>Uygulamalar</h3>
+  <div class="chips wrap" id="tvApps" data-cap="apps"></div>
 </section>
 
 <section class="sheet tv-sheet" id="tvTypeSheet" hidden>
