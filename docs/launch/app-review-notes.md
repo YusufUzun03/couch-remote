@@ -2,7 +2,12 @@
 
 Paste the text in the box below into "Notes" under App Review Information in App Store Connect. Sign-in required: **No** (leave the demo account fields empty).
 
-Before submitting: replace `[DEMO-STEPS]` with the exact Demo Mode steps once the Demo Mode task is done, and attach the demo video link or file (see the end of this file).
+Before submitting: replace `1. Launch the app. On the first screen ("Connect to your PC") tap "Try demo mode".
+2. The app opens with sample data and a local fake PC (top bar shows "Demo"). Nothing is sent over the network and nothing is stored.
+3. Tabs at the bottom: Touchpad (drag area, Left/Right click, Keyboard, Air mouse), Remote (media controls, volume, PC / TV switch), Apps (launcher, open windows, games), Share (screenshot, clipboard).
+4. Top right: the power button opens the power menu; the gear opens Settings.
+5. To leave, open Settings (gear) and tap "End demo", which returns to the first screen.
+Note: in demo mode, sending files and some PC-only actions are disabled, since there is no PC.` with the exact Demo Mode steps once the Demo Mode task is done, and attach the demo video link or file (see the end of this file).
 
 ```
 CouchRemote for PC is a remote control for a Windows PC. The iPhone app is the controller; it pairs with a free companion program (CouchRemote.exe) that runs on the user's Windows PC and is downloaded from https://yusufuzun03.github.io/couch-remote/ . Because this app depends on a Windows program, it cannot show its full function without a PC. To let you evaluate it without one, the app includes a Demo Mode.
@@ -11,7 +16,12 @@ NO LOGIN
 There is no account, sign-in or registration. No demo credentials are needed.
 
 HOW TO EXPLORE WITHOUT A PC (DEMO MODE)
-[DEMO-STEPS]
+1. Launch the app. On the first screen ("Connect to your PC") tap "Try demo mode".
+2. The app opens with sample data and a local fake PC (top bar shows "Demo"). Nothing is sent over the network and nothing is stored.
+3. Tabs at the bottom: Touchpad (drag area, Left/Right click, Keyboard, Air mouse), Remote (media controls, volume, PC / TV switch), Apps (launcher, open windows, games), Share (screenshot, clipboard).
+4. Top right: the power button opens the power menu; the gear opens Settings.
+5. To leave, open Settings (gear) and tap "End demo", which returns to the first screen.
+Note: in demo mode, sending files and some PC-only actions are disabled, since there is no PC.
 
 HOW IT WORKS WITH A PC (for reference)
 1. On a Windows 10/11 PC, download and run CouchRemote.exe from the page above. It shows a pairing QR code.
@@ -51,4 +61,9 @@ Keep it free of personal data (no real PC name, Wi-Fi name or private files on s
 
 ## Open items
 
-- Demo Mode steps: fill `[DEMO-STEPS]`.
+- Demo Mode steps: fill `1. Launch the app. On the first screen ("Connect to your PC") tap "Try demo mode".
+2. The app opens with sample data and a local fake PC (top bar shows "Demo"). Nothing is sent over the network and nothing is stored.
+3. Tabs at the bottom: Touchpad (drag area, Left/Right click, Keyboard, Air mouse), Remote (media controls, volume, PC / TV switch), Apps (launcher, open windows, games), Share (screenshot, clipboard).
+4. Top right: the power button opens the power menu; the gear opens Settings.
+5. To leave, open Settings (gear) and tap "End demo", which returns to the first screen.
+Note: in demo mode, sending files and some PC-only actions are disabled, since there is no PC.`.
