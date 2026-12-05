@@ -1139,3 +1139,6 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .game-shot i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2.5px solid var(--accent);border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
 .game-shot i[hidden],.game-shot img[hidden]{display:none}
 #gameBox .row-btn small{display:block;color:var(--label-2);font-size:12.5px}
+.game-where{margin:0;text-align:center;color:var(--label-2);font-size:14px}
+.game-big{height:88px;font-size:22px;font-weight:600;border-radius:22px}
+.game-big[hidden]{display:none}

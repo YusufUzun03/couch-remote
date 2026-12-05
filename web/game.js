@@ -5,12 +5,14 @@ import { $, haptic, toast } from '/util.js';
 import { sendJson, onMsg } from '/net.js';
 import { openSheet } from '/sheets.js';
 
+// [id, name, where the accept button shows up]
 const GAMES = [
-  ['cs2', 'Counter-Strike 2'],
-  ['valorant', 'VALORANT'],
-  ['lol', 'League of Legends / TFT'],
+  ['cs2', 'Counter-Strike 2', 'Maç bulununca ekranın ortasında "Kabul et" çıkar.'],
+  ['valorant', 'VALORANT', 'Maç bulununca "Kabul et" penceresi çıkar.'],
+  ['lol', 'League of Legends', 'Sıra bulununca istemcide "Kabul et" çıkar.'],
+  ['tft', 'Teamfight Tactics', 'Maç bulununca istemcide "Kabul et" çıkar.'],
 ];
-const OTHER = ['fg', 'Diğer oyun (öndeki pencere)'];
+const OTHER = ['fg', 'Diğer oyun (öndeki pencere)', 'Oyun öndeyken maç bulununca bu ekranı aç.'];
 let running = [];
 let current = OTHER;
 let pending = null; // {fx, fy} tapped on the screenshot, not saved yet
@@ -34,14 +36,15 @@ function renderList() {
   const pts = load();
   const rows = [...GAMES.filter(([id]) => running.includes(id)), OTHER];
   $('gameList').replaceChildren(
-    ...rows.map(([id, name]) => {
+    ...rows.map((row) => {
+      const [id, name] = row;
       const b = document.createElement('button');
       b.className = 'row-btn';
       const ready = id !== 'fg' && pts[id];
       b.innerHTML = '<span><b></b><small></small></span>';
       b.querySelector('b').textContent = tl(name);
       b.querySelector('small').textContent = id === 'fg' ? tl('Listede olmayan oyunlar') : ready ? tl('Hazır') : tl('Kabul butonu ayarlanmadı');
-      b.onclick = () => openGame([id, name]);
+      b.onclick = () => openGame(row);
       return b;
     }),
   );
@@ -62,10 +65,11 @@ function openGame(g) {
   current = g;
   pending = null;
   $('gameName').textContent = tl(g[1]);
+  $('gameWhere').textContent = tl(g[2]);
   const pt = load()[g[0]];
   $('gameAccept').hidden = !pt;
   $('gameSetup').textContent = tl(pt ? 'Kabul butonunu yeniden ayarla' : 'Kabul butonunu ayarla');
-  $('gameHint').textContent = tl(pt ? 'Maç bulunduğunda PC\'de oyun öne gelir ve düğmeye tıklanır.' : 'Maç bulunduğunda bu ekranı aç; bir kez kabul butonunu göstermen yeter.');
+  $('gameHint').textContent = tl(pt ? 'PC\'de oyun öne gelir ve düğmeye tıklanır.' : 'Maç bulunduğunda bu ekranı aç; bir kez kabul butonunu göstermen yeter.');
   showCal(false);
   openSheet('gameSheet');
 }

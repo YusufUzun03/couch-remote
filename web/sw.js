@@ -1,7 +1,7 @@
 // Service Worker: arayüzü önbellekte tutar. Uygulama anında açılır (PC'ye sormadan), PC kapalıyken bile
 // "Bilgisayara ulaşılamıyor" ekranı görünür. Önbellekten gelen dosya arka planda ETag ile yenilenir;
 // değişiklik varsa uygulamaya haber verilir (henüz dokunulmadıysa sayfa kendini yeniler).
-const CACHE = 'couch-shell-v39';
+const CACHE = 'couch-shell-v40';
 const SHELL = ['/app', '/app.js', '/util.js', '/net.js', '/nav.js', '/sheets.js', '/pad.js', '/kbd.js', '/remote.js', '/game.js', '/apps.js', '/share.js', '/power.js', '/settings.js', '/air.js', '/tv.js', '/tour.js', '/demo.js', '/mascot.js', '/brand-icons.js', '/styles.css', '/i18n.js', '/i18n-en.js', '/apple-touch-icon.png', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {

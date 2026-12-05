@@ -741,6 +741,14 @@ const P = [
   [`Bu sistemde desteklenmiyor`, `Not supported on this system`],
   [`Oyun`, `Game`],
   [`Oyun penceresi`, `Game window`],
+  [`Teamfight Tactics`, `Teamfight Tactics`],
+  [`League of Legends`, `League of Legends`],
+  [`Maç bulununca ekranın ortasında "Kabul et" çıkar.`, `"Accept" appears in the middle of the screen when a match is found.`],
+  [`Maç bulununca "Kabul et" penceresi çıkar.`, `An "Accept" window appears when a match is found.`],
+  [`Sıra bulununca istemcide "Kabul et" çıkar.`, `"Accept" appears in the client when a queue pops.`],
+  [`Maç bulununca istemcide "Kabul et" çıkar.`, `"Accept" appears in the client when a match is found.`],
+  [`Oyun öndeyken maç bulununca bu ekranı aç.`, `Open this when a match is found while the game is in front.`],
+  [`PC'de oyun öne gelir ve düğmeye tıklanır.`, `The game comes to the front on the PC and the button is clicked.`],
 ];
 
 export const EN = Object.fromEntries(P);
