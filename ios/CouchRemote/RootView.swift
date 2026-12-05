@@ -11,6 +11,7 @@ struct RootView: View {
     @State private var working = false
     @State private var message = ""
     @State private var cameraDenied = false
+    @State private var demo = false
 
     private var paired: (url: URL, ca: SecCertificate)? {
         guard let url = URL(string: serverURL), url.scheme == "https", url.host != nil, let ca = CAStore.load() else { return nil }
@@ -109,6 +110,14 @@ struct RootView: View {
                 }
                 .padding(.top, 8)
             }
+            Button {
+                demo = true
+            } label: {
+                Label("Try demo mode", systemImage: "play.rectangle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
             if working { ProgressView("Connecting…") }
             if !message.isEmpty {
                 Text(message).font(.footnote).foregroundStyle(.red)
@@ -116,6 +125,9 @@ struct RootView: View {
             Spacer()
         }
         .padding(20)
+        .fullScreenCover(isPresented: $demo) {
+            DemoView { demo = false }.ignoresSafeArea()
+        }
         .fullScreenCover(isPresented: $scanning) {
             ZStack(alignment: .topTrailing) {
                 QRScanner { code in

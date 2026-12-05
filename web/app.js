@@ -71,7 +71,8 @@ ready
         onMedia: remote.onMedia, onVolume: remote.onVolume, onContext: remote.onContext, onTimer: power.onTimer, openSheet: sheets.openSheet,
         startTour: settings.startTour, get tv() { return net.tvUi; }, loadTv, setConn: net.setConn, onWindows: apps.onWindows,
       };
-    } else net.init(start);
+    } else if (new URLSearchParams(location.search).has('demo')) $('demoBtn').click(); // iOS shell: bundled copy opened straight in demo mode
+    else net.init(start);
 
     let target = 'pc';
     try { target = localStorage.getItem('target') || 'pc'; } catch {}

@@ -175,6 +175,6 @@ export function startDemo() {
   sendMixer();
   sendTvs(); // app.js loads tv.js for a non-empty list
   $('demoEnd').hidden = false;
-  $('demoExit').onclick = () => location.reload();
+  $('demoExit').onclick = () => (window.webkit?.messageHandlers?.demoExit ? window.webkit.messageHandlers.demoExit.postMessage('') : location.reload()); // iOS shell closes the demo itself
   maybeTour(true);
 }

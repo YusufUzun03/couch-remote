@@ -14,6 +14,9 @@ targets:
     platform: iOS
     sources:
       - CouchRemote
+      - path: ../web
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.yusufuzun.couchremote
