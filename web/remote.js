@@ -367,7 +367,7 @@ let contextSeen = false;
 export function onContext(m) {
   const profile = m.profile ?? 'none';
   const fullscreen = !!m.fullscreen;
-  onGames(m.games || []);
+  onGames(m.games || [], m.gameOn);
   const first = !contextSeen;
   contextSeen = true;
   if (fullscreen !== currentFullscreen) {

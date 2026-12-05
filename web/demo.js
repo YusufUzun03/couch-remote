@@ -47,6 +47,7 @@ const CATALOG = [
   { id: 'twitch', name: 'Twitch', color: '#9146FF', mark: 'T', search: true, media: true },
 ];
 const INSTALLED = ['Calculator', 'Discord', 'File Explorer', 'Google Chrome', 'Notepad', 'Photos', 'Spotify', 'Steam', 'VLC media player'].map((name, i) => ({ id: `demo-app-${i}`, name }));
+let gameOn = false;
 const GAMES = [['Sky Drift', 'steam'], ['Pixel Farm', 'steam'], ['Night Racer', 'epic']].map(([name, store], i) => ({ id: `demo-game-${i}`, name, store }));
 const LG_APPS = [['Netflix', 'netflix'], ['YouTube', 'youtube.leanback.v4'], ['Prime Video', 'amazon'], ['Disney+', 'com.disney.disneyplus-prod'], ['Spotify', 'spotify-beehive'], ['Tarayıcı', 'com.webos.app.browser']];
 
@@ -138,6 +139,10 @@ export function startDemo() {
         break;
       case 'screenshot':
         later({ type: 'screenshot', jpeg: screenJpeg(), w: 1280, h: 720, monitors: 1, monitor: 0 });
+        break;
+      case 'game-config':
+        if (typeof m.on === 'boolean') gameOn = m.on;
+        later({ type: 'game-config', on: gameOn, elevated: false });
         break;
       case 'timer':
         later(m.cancel ? { type: 'timer', active: false } : { type: 'timer', active: true, remaining: (Number(m.minutes) || 30) * 60, action: m.action });

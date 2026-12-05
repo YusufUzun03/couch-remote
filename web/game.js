@@ -38,7 +38,7 @@ const save = (id, pt) => {
 function renderList() {
   const pts = load();
   const rows = [...GAMES.filter(([id]) => running.includes(id)), OTHER];
-  $('gameList').replaceChildren(
+  $('matchList').replaceChildren(
     ...rows.map((row) => {
       const [id, name] = row;
       const b = document.createElement('button');
@@ -53,11 +53,39 @@ function renderList() {
   );
 }
 
-export function onGames(list) {
-  if (list.join() === running.join() && $('gameList').children.length) return;
+export function onGames(list, on) {
+  paint({ on });
+  if (list.join() === running.join() && $('matchList').children.length) return;
   running = list;
   renderList();
 }
+
+// Switch state lives on the PC (default off); the phone only mirrors it
+let enabled = false;
+function paint({ on, elevated }) {
+  enabled = !!on;
+  $('gameBox').hidden = !enabled;
+  $('setGame').checked = enabled;
+  $('sumGame').textContent = tl(enabled ? 'Etkin' : 'Kapalı');
+  if (elevated != null) {
+    $('gameElev').textContent = tl(elevated ? 'Yönetici' : 'Normal');
+    $('gameElevHint').hidden = elevated;
+  }
+}
+onMsg('game-config', paint);
+$('openGameSet').addEventListener('click', () => sendJson({ type: 'game-config' }));
+$('setGame').addEventListener('change', () => {
+  const on = $('setGame').checked;
+  if (on && !confirm(tl('Maç kabulü oyun penceresine telefondan tıklama gönderir.\n\n• Riot oyunları yönetici çalışır; CouchRemote da yönetici olmalı. Yönetici çalışan bir programdaki güvenlik açığı bilgisayarın tamamını etkiler.\n• Oyunun koruma yazılımı benzetilmiş tıklamayı sorun sayabilir; hesap yaptırımı riski sıfır değil.\n• Telefonun ele geçirilirse oyun pencereleri uzaktan sürülebilir.\n\nAçılsın mı?'))) {
+    $('setGame').checked = false;
+    return;
+  }
+  haptic();
+  if (!sendJson({ type: 'game-config', on })) {
+    $('setGame').checked = !on;
+    toast('Bilgisayara bağlı değil');
+  }
+});
 
 function showCal(on) {
   $('gameMain').hidden = on;

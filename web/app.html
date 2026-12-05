@@ -225,9 +225,9 @@
         <div class="ctx-title" id="ctxTitle" hidden></div>
         <div class="ctx-row" id="ctxBtns"></div>
       </div>
-      <div id="gameBox">
+      <div id="gameBox" hidden>
         <div class="section-title">Oyun maç kabulü</div>
-        <div class="card-list" id="gameList"></div>
+        <div class="card-list" id="matchList"></div>
       </div>
     </div>
 
@@ -616,6 +616,7 @@
       <button class="set-row link" data-go="kb"><i class="sq" style="--c:#8e8e93"><svg class="ic"><use href="#i-keyboard"/></svg></i><span>Klavye</span><em class="val" id="sumKb"></em><svg class="ic sm"><use href="#i-chevron"/></svg></button>
       <button class="set-row link" data-go="conn"><i class="sq" style="--c:#30d158"><svg class="ic"><use href="#i-gauge"/></svg></i><span>Bağlantı</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
       <button class="set-row link" data-go="tv"><i class="sq" style="--c:#5e5ce6"><svg class="ic"><use href="#i-tv"/></svg></i><span>TV</span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
+      <button class="set-row link" data-go="game" id="openGameSet"><i class="sq" style="--c:#ff9f0a"><svg class="ic"><use href="#i-fullscreen"/></svg></i><span>Oyun maç kabulü</span><em class="val" id="sumGame"></em><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
     <div class="card-list settings">
       <button class="set-row link" id="openPower"><i class="sq" style="--c:#ff453a"><svg class="ic"><use href="#i-power"/></svg></i><span>Güç ve sahneler<small>Uyut, kilitle, uyku zamanlayıcısı, film modu</small></span><svg class="ic sm"><use href="#i-chevron"/></svg></button>
@@ -694,6 +695,20 @@
       <label class="set-row"><span>Servis öne gelince kumandaya geç<small>Bilgisayarda Netflix, YouTube gibi bir servis açılınca telefon Kumanda sekmesine geçer</small></span><input type="checkbox" switch id="setAutoRemote"></label>
       <label class="set-row"><span>Servis açılınca tam ekran<small>Netflix, YouTube gibi servisler açılınca tam ekrana geçer</small></span><input type="checkbox" switch id="setFullscreen"></label>
     </div>
+  </div>
+  <div class="st-page" data-page="game" data-title="Oyun maç kabulü" hidden>
+    <div class="card-list settings">
+      <label class="set-row"><span>Maç kabulü<small>TFT, LoL, CS2 ve Valorant'ta maç bulununca telefondan kabul et</small></span><input type="checkbox" switch id="setGame"></label>
+      <div class="set-row"><span>CouchRemote yetkisi</span><em class="val" id="gameElev"></em></div>
+    </div>
+    <p class="hint-sm" id="gameElevHint" hidden>Riot oyunları yönetici olarak çalışır. Tıklamanın ulaşması için CouchRemote'u kapatıp simgesine sağ tıkla, "Yönetici olarak çalıştır" de.</p>
+    <div class="section-title">Riskler</div>
+    <div class="card-list settings">
+      <div class="set-row col"><span>Yönetici yetkisi<small>Yönetici çalışan bir programdaki güvenlik açığı bilgisayarın tamamını etkiler. Yöneticiyi kalıcı yapma, yalnız oyun oynarken başlat.</small></span></div>
+      <div class="set-row col"><span>Hesap yaptırımı<small>Oyunların koruma yazılımı (Vanguard gibi) benzetilmiş tıklamayı sorun sayabilir. Risk küçük ama sıfır değil. Valorant'ta otomatik ajan kilitleme en riskli olanı.</small></span></div>
+      <div class="set-row col"><span>Telefon<small>Telefonun ele geçirilirse açıkken oyun pencereleri uzaktan sürülebilir.</small></span></div>
+    </div>
+    <p class="hint-sm">Kapalıyken CouchRemote oyun pencerelerine bakmaz, görüntü almaz ve tıklamaz. Bu anahtar bilgisayarda saklanır.</p>
   </div>
   <div class="st-page" data-page="about" data-title="Hakkında" hidden>
     <div class="card-list settings">
