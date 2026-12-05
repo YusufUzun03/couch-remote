@@ -3,4 +3,8 @@
 # RUSTSEC-2023-0071 (rsa "Marvin" zamanlama yan kanalı): rsa kütüphanesi yalnızca Android TV eşleşme sertifikası için
 # 2048 bit anahtar ÜRETMEK ve anahtarın açık sayılarını okumak için kullanılır. Şifre çözme/imzalama (özel anahtar
 # işlemi) rustls/ring tarafından yapılır; saldırıya açık bir şifre çözme sorgulayıcısı yoktur. Düzeltilmiş sürüm henüz yok.
-ignore = ["RUSTSEC-2023-0071"]
+#
+# RUSTSEC-2026-0387 (crypto-bigint 0.5) ve RUSTSEC-2026-0620 (curve25519-dalek 4.1): str0m'un rust-crypto arka ucu
+# (dimpl) getirir. Bu arka uç yalnızca Linux/macOS derlemesinde kullanılır; Windows str0m'un wincrypto ucunu kullanır.
+# Düzeltme str0m/dimpl'in yükseltmesine bağlı; yükseltilince bu satırları sil.
+ignore = ["RUSTSEC-2023-0071", "RUSTSEC-2026-0387", "RUSTSEC-2026-0620"]
