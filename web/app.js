@@ -12,6 +12,15 @@
 // Globals: only window.__preview on /preview (design preview hooks; sent messages collect in __sent and __sentInput).
 import { ready, translateDom, t as tl } from '/i18n.js';
 
+// Açılış animasyonu (splash): oturumda bir kez; /preview, azaltılmış hareket ve tekrar açılışta atlanır
+{
+  const sp = document.getElementById('splash');
+  let seen = false;
+  try { seen = !!sessionStorage.getItem('splash'); sessionStorage.setItem('splash', '1'); } catch {}
+  if (location.pathname === '/preview' || seen || matchMedia('(prefers-reduced-motion: reduce)').matches) sp.remove();
+  else sp.addEventListener('animationend', (e) => { if (e.target === sp) sp.remove(); });
+}
+
 ready
   .then(() => {
     translateDom(); // statik HTML'i çevir
