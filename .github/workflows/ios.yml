@@ -60,7 +60,7 @@ jobs:
         working-directory: ios
         run: |
           set -eo pipefail
-          xcodebuild archive -project CouchRemote.xcodeproj -scheme CouchRemote             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/CouchRemote.xcarchive"             CODE_SIGNING_ALLOWED=NO             CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -n 40
+          xcodebuild archive -project CouchRemote.xcodeproj -scheme CouchRemote             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/CouchRemote.xcarchive"             CODE_SIGNING_ALLOWED=NO             DEVELOPMENT_TEAM="$APPLE_TEAM_ID"             CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -n 40
       - name: Export and upload to TestFlight
         working-directory: ios
         run: |
