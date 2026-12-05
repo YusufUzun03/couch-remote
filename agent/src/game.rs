@@ -12,12 +12,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetCursorPos, GetForegroundWindow, GetWindowRect, IsIconic, IsWindowVisible, SetCursorPos,
 };
 
-/// Oyun kimliği → program adları (küçük harf). LoL ve TFT aynı istemciyi kullanır (ayrı kimlik: ayrı kayıtlı nokta).
+/// Oyun kimliği → program adları (küçük harf). TFT artık kendi istemcisinde (TFTClient-Win64-Shipping).
 const GAMES: [(&str, &[&str]); 4] = [
     ("cs2", &["cs2.exe"]),
     ("valorant", &["valorant-win64-shipping.exe", "valorant.exe", "riotclientux.exe"]),
     ("lol", &["leagueclientux.exe", "leagueclient.exe", "leagueclientuxrender.exe"]),
-    ("tft", &["leagueclientux.exe", "leagueclient.exe", "leagueclientuxrender.exe"]), // aynı istemci, kabul butonu başka yerde olabilir: ayrı nokta
+    ("tft", &["tftclient-win64-shipping.exe"]), // Patch 18.6'dan beri ayrı (Unreal) istemci
 ];
 
 const MIN_SIDE: i32 = 300; // küçük yardımcı pencereleri ele
