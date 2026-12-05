@@ -69,8 +69,8 @@ mod sync;
 #[cfg_attr(not(windows), path = "unix/system.rs")]
 mod system;
 mod tls;
-#[cfg_attr(windows, path = "tray.rs")]
-#[cfg_attr(not(windows), path = "unix/tray.rs")]
+#[cfg_attr(any(windows, target_os = "linux"), path = "tray.rs")]
+#[cfg_attr(not(any(windows, target_os = "linux")), path = "unix/tray.rs")]
 mod tray;
 mod tv;
 mod upload;

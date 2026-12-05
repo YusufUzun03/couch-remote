@@ -39,6 +39,10 @@ rsa = "0.9"
 rand_core06 = { version = "0.6", package = "rand_core", features = ["getrandom"] }
 x509-parser = "0.18"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# StatusNotifierItem over D-Bus: no gtk or appindicator system libraries needed
+tray-icon = { version = "0.26.0", default-features = false, features = ["ksni"] }
+
 [target.'cfg(windows)'.dependencies]
 tray-icon = "0.26.0"
 windows-core = "0.62.2"

@@ -1,7 +1,8 @@
-//! Saatin yanındaki simge ve menüsü. Kendi Windows mesaj döngüsüyle ayrı bir thread'de çalışır.
+//! Saatin yanındaki simge ve menüsü, ayrı bir thread'de. Windows: kendi mesaj döngüsü. Linux: D-Bus StatusNotifierItem (ksni); masaüstü desteklemiyorsa simge görünmez.
 use std::sync::Arc;
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, TrayIconBuilder, TrayIconEvent};
+#[cfg(windows)]
 use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, TranslateMessage, MSG};
 
 use crate::app::App;
@@ -12,7 +13,7 @@ pub fn start(app: Arc<App>) {
         .name("tepsi".into())
         .spawn(move || {
             let connect = MenuItem::new(crate::i18n::pick("Telefonu bağla…", "Connect a phone…"), true, None);
-            let autostart = CheckMenuItem::new(crate::i18n::pick("Windows ile başlat", "Start with Windows"), true, system::autostart_enabled(), None);
+            let autostart = CheckMenuItem::new(crate::i18n::pick(if cfg!(windows) { "Windows ile başlat" } else { "Oturumla başlat" }, if cfg!(windows) { "Start with Windows" } else { "Start at login" }), true, system::autostart_enabled(), None);
             let revoke_all = MenuItem::new(crate::i18n::pick("Tüm telefonların eşleşmesini kaldır…", "Remove all phone pairings…"), true, None);
             let uninstall = MenuItem::new(crate::i18n::pick("Kaldır…", "Uninstall…"), system::is_installed_copy(), None);
             let quit = MenuItem::new(crate::i18n::pick("Çıkış", "Quit"), true, None);
@@ -21,7 +22,9 @@ pub fn start(app: Arc<App>) {
             let _ = menu.append(&autostart);
             let _ = menu.append(&PredefinedMenuItem::separator());
             let _ = menu.append(&revoke_all);
-            let _ = menu.append(&uninstall);
+            if cfg!(windows) {
+                let _ = menu.append(&uninstall);
+            }
             let _ = menu.append(&quit);
 
             let icon = Icon::from_rgba(crate::icons::rgba(32, true), 32, 32).expect("simge");
@@ -95,12 +98,20 @@ pub fn start(app: Arc<App>) {
             }));
 
             // Windows mesaj döngüsü (tepsi simgesi ve menü olayları buradan gelir)
-            let mut msg = MSG::default();
-            unsafe {
-                while GetMessageW(&mut msg, None, 0, 0).as_bool() {
-                    let _ = TranslateMessage(&msg);
-                    DispatchMessageW(&msg);
+            #[cfg(windows)]
+            {
+                let mut msg = MSG::default();
+                unsafe {
+                    while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+                        let _ = TranslateMessage(&msg);
+                        DispatchMessageW(&msg);
+                    }
                 }
+            }
+            // Linux: simge arka plan D-Bus thread'inde yaşar; _tray düşmesin diye bu thread bekler
+            #[cfg(not(windows))]
+            loop {
+                std::thread::park();
             }
         })
         .expect("tepsi thread'i");

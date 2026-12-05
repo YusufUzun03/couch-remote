@@ -1,5 +1,5 @@
-//! Tepsi simgesi bu platformlarda henüz yok (Linux'ta gtk, macOS'ta ana thread gerekir).
-//! shortcut: simgesiz çalışır; yönetim sayfasına tarayıcıdan ulaşılır. Eklenirken tray-icon + gtk ya da ayrı yardımcı gerekir.
+//! macOS'ta tepsi simgesi yok: tray-icon ana thread'de NSApplication döngüsü ister.
+//! shortcut: simgesiz çalışır; yönetim sayfasına tarayıcıdan ulaşılır. Eklenirken main.rs'in ana thread'i döngüye vermesi gerekir.
 use crate::app::App;
 use std::sync::Arc;
 
