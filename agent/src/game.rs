@@ -6,10 +6,11 @@ use std::time::Duration;
 use windows::core::BOOL;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEINPUT,
+    SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_VIRTUALDESK, MOUSEINPUT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetCursorPos, GetForegroundWindow, GetWindowRect, IsIconic, IsWindowVisible, SetCursorPos,
+    EnumWindows, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowRect, IsIconic, IsWindowVisible, SetCursorPos, SM_CXVIRTUALSCREEN,
+    SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
 };
 
 /// Oyun kimliği → program adları (küçük harf). TFT artık kendi istemcisinde (TFTClient-Win64-Shipping).
@@ -92,6 +93,15 @@ pub fn point(rect: (i32, i32, i32, i32), fx: f64, fy: f64) -> (i32, i32) {
     (x + (fx.clamp(0.0, 1.0) * (w - 1) as f64).round() as i32, y + (fy.clamp(0.0, 1.0) * (h - 1) as f64).round() as i32)
 }
 
+/// Gerçek fare hareketi gibi (SendInput, mutlak): SetCursorPos'un aksine oyunlar WM_MOUSEMOVE/ham girdi olarak görür
+fn move_to(x: i32, y: i32) {
+    let (vx, vy, vw, vh) = unsafe { (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN).max(2), GetSystemMetrics(SM_CYVIRTUALSCREEN).max(2)) };
+    let norm = |v: i32, o: i32, n: i32| ((v - o) as i64 * 65535 / (n - 1) as i64) as i32;
+    let mi = MOUSEINPUT { dx: norm(x, vx, vw), dy: norm(y, vy, vh), mouseData: 0, dwFlags: MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, time: 0, dwExtraInfo: 0 };
+    let input = INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi } };
+    unsafe { SendInput(&[input], std::mem::size_of::<INPUT>() as i32) };
+}
+
 fn click() {
     let mk = |f| INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: MOUSEINPUT { dx: 0, dy: 0, mouseData: 0, dwFlags: f, time: 0, dwExtraInfo: 0 } } };
     unsafe { SendInput(&[mk(MOUSEEVENTF_LEFTDOWN)], std::mem::size_of::<INPUT>() as i32) };
@@ -114,11 +124,14 @@ pub fn accept(game: &str, pts: &[(f64, f64)]) -> Result<(), &'static str> {
             std::thread::sleep(Duration::from_millis(450));
         }
         let (px, py) = point(rect, fx, fy);
-        if unsafe { SetCursorPos(px, py) }.is_err() {
+        if unsafe { SetCursorPos(px - 3, py - 3) }.is_err() {
             res = Err("İmleç taşınamadı");
             break;
         }
-        std::thread::sleep(Duration::from_millis(40));
+        // önce yakında bir noktaya, sonra hedefe hareket: oyunun üzerine gelme (hover) durumunu görmesi için
+        std::thread::sleep(Duration::from_millis(60));
+        move_to(px, py);
+        std::thread::sleep(Duration::from_millis(150));
         click();
     }
     std::thread::sleep(Duration::from_millis(60));
