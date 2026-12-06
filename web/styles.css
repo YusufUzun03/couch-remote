@@ -826,6 +826,20 @@ body.bed .tile-icon{box-shadow:none}
 #v-apps.mode-windows>:not(.h1):not(#appsMode):not(#searchForm):not(#winBox):not(#recentBox){display:none!important}
 #v-apps:not(.mode-windows)>#winBox{display:none}
 #winBox{display:flex;flex-direction:column;gap:var(--space-3)}
+.sec-row{display:flex;align-items:flex-end;justify-content:space-between}
+.sec-btn{color:var(--accent);font:var(--t-body);padding:6px 4px 6px 16px;margin-bottom:5px}
+.tile .app-icon.tile{width:62px;height:62px;border-radius:16px;font-weight:600}
+.app-tile.edit{position:relative}
+.app-tile.edit.off{opacity:.45}
+.app-edit-main{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;width:100%;color:inherit}
+.app-edit-main .app-icon{box-shadow:0 0 0 0 var(--accent);transition:box-shadow .15s var(--ease)}
+.app-tile.edit.pinned .app-icon{box-shadow:0 0 0 2.5px var(--accent)}
+.app-edit-x{position:absolute;top:-6px;right:2px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--label);box-shadow:var(--hairline)}
+.app-edit-x .ic{width:12px;height:12px}
+.pin-mark{position:absolute;top:-6px;left:2px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:var(--accent);color:var(--on-accent);pointer-events:none}
+.app-tile.edit.pinned .pin-mark{display:grid}
+.pin-mark .ic{width:12px;height:12px}
+#appList>.muted-row{margin-bottom:12px}
 .win-row{display:flex;align-items:center;gap:var(--space-1);padding-right:var(--space-2)}
 .win-row.min .win-text{opacity:.55}
 .win-main{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);text-align:left}

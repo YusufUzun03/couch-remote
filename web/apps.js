@@ -220,8 +220,45 @@ function renderRecent() {
   );
 }
 
+// ---- hızlı başlata sabitlenen ve gizlenen uygulamalar (telefonda tutulur; kimlik listesi)
+const loadIds = (k) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(k) || '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+const saveIds = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    // depolama kapalı
+  }
+};
+let pins = loadIds('appPins');
+let hidden = loadIds('appHidden');
+let editApps = false;
+function togglePin(id) {
+  pins = pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id];
+  saveIds('appPins', pins);
+}
+function toggleHide(id) {
+  hidden = hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id];
+  pins = pins.filter((x) => !hidden.includes(x)); // a hidden app leaves Quick launch too
+  saveIds('appHidden', hidden);
+  saveIds('appPins', pins);
+}
+$('appsEdit').onclick = () => {
+  haptic();
+  editApps = !editApps;
+  showAllApps = false;
+  renderApps();
+};
+
 function renderApps() {
   if (!appsData) return;
+  $('appsEdit').textContent = editApps ? tl('Bitti') : tl('Düzenle');
   // Arama hedefleri (servis içi arama destekleyenler)
   const searchable = appsData.catalog.filter((a) => a.search);
   if (!searchable.some((a) => a.id === searchTarget) && searchable.length) searchTarget = searchable[0].id;
@@ -260,6 +297,14 @@ function renderApps() {
       b.onclick = () => launchApp(a.id, b);
       return b;
     }),
+    ...pins.flatMap((id) => appsData.installed.find((a) => a.id === id) ?? []).map((a) => {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      b.append(appIcon(a.id, a.name, 'tile'), Object.assign(document.createElement('span'), { textContent: a.name }));
+      pressFeedback(b);
+      b.onclick = () => launchApp(a.id, b);
+      return b;
+    }),
   );
 
   // Oyunlar (Steam, Epic): yatay kapak kartları; arama kutusuna göre süzülür
@@ -284,7 +329,7 @@ function renderApps() {
   // Bu bilgisayardaki uygulamalar (arama kutusuna göre süzülür)
   $('browserNote').textContent = appsData.chrome === false ? tl('· web siteleri varsayılan tarayıcıda açılır') : tl("· web siteleri Chrome'da açılır");
   const filter = trLower(searchInput.value.trim());
-  const items = appsData.installed.filter((a) => !filter || trLower(a.name).includes(filter));
+  const items = appsData.installed.filter((a) => (editApps || !hidden.includes(a.id)) && (!filter || trLower(a.name).includes(filter)));
   const list = $('appList');
   if (!items.length) {
     const p = document.createElement('p');
@@ -294,7 +339,7 @@ function renderApps() {
     return;
   }
   const COLLAPSED = 8; // two rows of four
-  const canFold = !filter && items.length > COLLAPSED + 2;
+  const canFold = !filter && !editApps && items.length > COLLAPSED + 2;
   const collapsed = canFold && !showAllApps;
   const tile = (a) => {
     const b = document.createElement('button');
@@ -304,9 +349,38 @@ function renderApps() {
     b.onclick = () => launchApp(a.id, b);
     return b;
   };
+  // Edit mode: tap = pin / unpin (a hidden app: show again), corner button = hide / show
+  const editTile = (a) => {
+    const isHidden = hidden.includes(a.id);
+    const w = Object.assign(document.createElement('div'), { className: 'app-tile edit' + (pins.includes(a.id) ? ' pinned' : '') + (isHidden ? ' off' : '') });
+    const main = Object.assign(document.createElement('button'), { className: 'app-edit-main' });
+    const pinned = pins.includes(a.id);
+    main.setAttribute('aria-label', `${a.name}: ${pinned ? tl('Hızlı başlattan çıkar') : tl('Hızlı başlata ekle')}`);
+    main.append(appIcon(a.id, a.name, 'tile'), Object.assign(document.createElement('span'), { className: 'app-name', textContent: a.name }));
+    pressFeedback(main);
+    main.onclick = () => {
+      haptic();
+      if (isHidden) toggleHide(a.id);
+      else togglePin(a.id);
+      renderApps();
+    };
+    const x = Object.assign(document.createElement('button'), { className: 'app-edit-x' });
+    x.setAttribute('aria-label', `${a.name}: ${isHidden ? tl('Göster') : tl('Gizle')}`);
+    x.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-${isHidden ? 'add' : 'close'}"/></svg>`;
+    x.onclick = () => {
+      haptic();
+      toggleHide(a.id);
+      renderApps();
+    };
+    const mark = Object.assign(document.createElement('span'), { className: 'pin-mark' });
+    mark.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
+    w.append(main, x, mark);
+    return w;
+  };
   const grid = Object.assign(document.createElement('div'), { className: 'app-grid' });
-  grid.append(...(collapsed ? items.slice(0, COLLAPSED) : items).map(tile));
+  grid.append(...(collapsed ? items.slice(0, COLLAPSED) : items).map(editApps ? editTile : tile));
   const nodes = [grid];
+  if (editApps) nodes.unshift(Object.assign(document.createElement('p'), { className: 'muted-row', textContent: tl('Hızlı başlata eklemek için uygulamaya dokun, gizlemek için ×') }));
   if (canFold) {
     const b = document.createElement('button');
     b.className = 'more-row';
