@@ -193,7 +193,7 @@ function renderRecent() {
     const game = (appsData.games ?? []).find((a) => a.id === id);
     if (game) items.push({ id, name: game.name, kind: 'game', game });
     const app = appsData.installed.find((a) => a.id === id);
-    if (app) items.push({ id, name: app.name, kind: 'app' });
+    if (app && !hidden.includes(id)) items.push({ id, name: app.name, kind: 'app' });
   }
   $('recentBox').hidden = !items.length || !!searchInput.value.trim();
   $('recentRow').replaceChildren(
@@ -249,6 +249,50 @@ function toggleHide(id) {
   saveIds('appHidden', hidden);
   saveIds('appPins', pins);
 }
+/** Edit mode: drag a pinned Quick launch tile onto another pinned tile to reorder (drop = nearest pinned tile) */
+function sortable(b, id) {
+  b.classList.add('sortable');
+  b.dataset.pin = id;
+  b.addEventListener('pointerdown', (e) => {
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let moving = false;
+    b.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      if (!moving && Math.hypot(dx, dy) < 8) return;
+      if (!moving) haptic();
+      moving = true;
+      b.classList.add('dragging');
+      b.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+    };
+    const end = (ev) => {
+      b.removeEventListener('pointermove', move);
+      b.removeEventListener('pointerup', end);
+      b.removeEventListener('pointercancel', end);
+      if (!moving || ev.type === 'pointercancel') return renderApps();
+      let best = id;
+      let bestD = Infinity;
+      for (const t of document.querySelectorAll('#tiles [data-pin]')) {
+        const r = t.getBoundingClientRect();
+        const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2));
+        if (d < bestD) { bestD = d; best = t.dataset.pin; }
+      }
+      if (best !== id) {
+        const rest = pins.filter((x) => x !== id);
+        rest.splice(pins.indexOf(best), 0, id);
+        pins = rest;
+        saveIds('appPins', pins);
+        haptic();
+      }
+      renderApps();
+    };
+    b.addEventListener('pointermove', move);
+    b.addEventListener('pointerup', end);
+    b.addEventListener('pointercancel', end);
+  });
+}
 $('appsEdit').onclick = () => {
   haptic();
   editApps = !editApps;
@@ -301,8 +345,11 @@ function renderApps() {
       const b = document.createElement('button');
       b.className = 'tile';
       b.append(appIcon(a.id, a.name, 'tile'), Object.assign(document.createElement('span'), { textContent: a.name }));
-      pressFeedback(b);
-      b.onclick = () => launchApp(a.id, b);
+      if (editApps) sortable(b, a.id);
+      else {
+        pressFeedback(b);
+        b.onclick = () => launchApp(a.id, b);
+      }
       return b;
     }),
   );
@@ -380,7 +427,7 @@ function renderApps() {
   const grid = Object.assign(document.createElement('div'), { className: 'app-grid' });
   grid.append(...(collapsed ? items.slice(0, COLLAPSED) : items).map(editApps ? editTile : tile));
   const nodes = [grid];
-  if (editApps) nodes.unshift(Object.assign(document.createElement('p'), { className: 'muted-row', textContent: tl('Hızlı başlata eklemek için uygulamaya dokun, gizlemek için ×') }));
+  if (editApps) nodes.unshift(Object.assign(document.createElement('p'), { className: 'muted-row', textContent: tl('Hızlı başlata eklemek için uygulamaya dokun, gizlemek için ×. Hızlı başlattakileri sürükleyip sıralayabilirsin.') }));
   if (canFold) {
     const b = document.createElement('button');
     b.className = 'more-row';

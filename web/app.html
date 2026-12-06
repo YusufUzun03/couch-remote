@@ -489,10 +489,13 @@
 <section class="sheet" id="fileSheet" hidden>
   <div class="grabber"></div>
   <h3>Dosya gönder</h3>
-  <label class="btn-primary file-pick" for="filePick">Dosya seç</label>
-  <input id="filePick" type="file" multiple hidden>
+  <div class="clip-card">
+    <label class="btn-primary file-pick" for="filePick">Dosya seç</label>
+    <input id="filePick" type="file" multiple hidden>
+    <p class="file-hint">Foto, video ve belgeler bilgisayara kaydedilir. En fazla 2 GB.</p>
+    <button class="link-btn" id="openUploads">Klasörü bilgisayarda aç</button>
+  </div>
   <ul class="list" id="uploads" hidden></ul>
-  <button class="link-btn" id="openUploads">Klasörü bilgisayarda aç</button>
 </section>
 
 <section class="sheet tv-sheet" id="tvInputSheet" hidden>

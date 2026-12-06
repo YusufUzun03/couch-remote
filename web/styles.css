@@ -840,6 +840,10 @@ body.bed .tile-icon{box-shadow:none}
 .app-tile.edit.pinned .pin-mark{display:grid}
 .pin-mark .ic{width:12px;height:12px}
 #appList>.muted-row{margin-bottom:12px}
+.tile.sortable{touch-action:none;position:relative;cursor:grab;-webkit-user-select:none;user-select:none}
+.tile.dragging{z-index:5;opacity:.9;transition:none}
+.file-hint{margin:0;text-align:center;font:var(--t-caption);color:var(--label-2)}
+#fileSheet #uploads{margin-top:12px;margin-bottom:0}
 .win-row{display:flex;align-items:center;gap:var(--space-1);padding-right:var(--space-2)}
 .win-row.min .win-text{opacity:.55}
 .win-main{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);text-align:left}
@@ -1108,9 +1112,9 @@ body.kbd-on #v-pad .padwrap{display:none}/* no room for the pad next to the keyb
 .h1{font:var(--t-title);letter-spacing:-.4px;margin:4px 0 12px;padding:0 2px}
 
 /* task13 share sheets */
-#fileSheet .file-pick{display:grid;place-items:center;margin:0 0 12px;cursor:pointer;color:var(--on-accent)}
-#fileSheet #uploads{margin-bottom:8px}
-#fileSheet #openUploads,#clipSheet #clipHistBox{margin-top:8px}
+#fileSheet .file-pick{display:grid;place-items:center;margin:0;cursor:pointer;color:var(--on-accent)}
+
+#clipSheet #clipHistBox{margin-top:8px}
 .h1{text-align:left}
 #v-remote .tvapps{padding:5px 5px 4px}
 
