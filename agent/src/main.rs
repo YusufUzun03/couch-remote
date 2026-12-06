@@ -79,6 +79,7 @@ mod tls;
 #[cfg_attr(not(any(windows, target_os = "linux")), path = "unix/tray.rs")]
 mod tray;
 mod tv;
+mod update;
 mod upload;
 mod web;
 #[cfg_attr(windows, path = "winlist.rs")]
@@ -268,6 +269,7 @@ async fn run(background: bool) -> anyhow::Result<()> {
     tokio::spawn(net::serve(admin, None, web::admin_router(app.clone())));
     tokio::spawn(maintenance::run(app.clone()));
     tray::start(app.clone());
+    update::start();
 
     // Ağ profili "Genel" ise telefon bağlanamaz: arka planda kontrol et, yönetim sayfasında uyar
     {

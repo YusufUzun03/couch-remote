@@ -18,6 +18,7 @@ pub fn start(app: Arc<App>) {
             let autostart = CheckMenuItem::new(crate::i18n::pick(if cfg!(windows) { "Windows ile başlat" } else { "Oturumla başlat" }, if cfg!(windows) { "Start with Windows" } else { "Start at login" }), true, system::autostart_enabled(), None);
             let revoke_all = MenuItem::new(crate::i18n::pick("Tüm telefonların eşleşmesini kaldır…", "Remove all phone pairings…"), true, None);
             let uninstall = MenuItem::new(crate::i18n::pick("Kaldır…", "Uninstall…"), system::is_installed_copy(), None);
+            let update = MenuItem::new(crate::i18n::pick("Güncellemeyi denetle…", "Check for updates…"), true, None);
             let quit = MenuItem::new(crate::i18n::pick("Çıkış", "Quit"), true, None);
             let menu = Menu::new();
             let _ = menu.append(&title);
@@ -27,6 +28,7 @@ pub fn start(app: Arc<App>) {
             let _ = menu.append(&PredefinedMenuItem::separator());
             let _ = menu.append(&autostart);
             let _ = menu.append(&revoke_all);
+            let _ = menu.append(&update);
             if cfg!(windows) {
                 let _ = menu.append(&uninstall);
             }
@@ -56,8 +58,8 @@ pub fn start(app: Arc<App>) {
                 }
             }));
 
-            let (open_id, connect_id, autostart_id, uninstall_id, quit_id, revoke_id) =
-                (open.id().clone(), connect.id().clone(), autostart.id().clone(), uninstall.id().clone(), quit.id().clone(), revoke_all.id().clone());
+            let (open_id, connect_id, autostart_id, uninstall_id, quit_id, revoke_id, update_id) =
+                (open.id().clone(), connect.id().clone(), autostart.id().clone(), uninstall.id().clone(), quit.id().clone(), revoke_all.id().clone(), update.id().clone());
             let app2 = app.clone();
             let url_menu = app.admin_url();
             MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
@@ -90,6 +92,8 @@ pub fn start(app: Arc<App>) {
                             );
                         }
                     });
+                } else if e.id == update_id {
+                    std::thread::spawn(crate::update::check_now);
                 } else if e.id == uninstall_id {
                     std::thread::spawn(|| {
                         if system::uninstall(false) {
