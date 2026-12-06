@@ -33,8 +33,8 @@ Durum: ✅ yapıldı · ⏳ senin kararın/işlemin gerekiyor · ⬜ sonra
 - ✅ `site/privacy.html` (gizlilik politikası, TR/EN, 2026-12-04) ve `site/support.html` (SSS + sorun bildirme), `site/index.html` alt bilgisinden bağlı. Pages iş akışı tüm `site/` klasörünü yayınlar; değişiklik gerekmedi.
 - ✅ `docs/launch/app-store-listing.md`: ad, alt başlık, tanıtım, açıklama, anahtar kelimeler, yaş derecesi, App Privacy ("Veri Toplanmıyor"), ihracat uyumluluğu, TR + EN.
 - ✅ `docs/launch/app-review-notes.md`: inceleme notları (4.2, 5.1.1) ve demo video önerisi.
-- ⏳ `[DEMO-STEPS]` yer tutucusunu Demo Modu hazır olunca doldur.
-- ⏳ Pages açık olmadan gizlilik ve destek URL'leri çalışmaz (yukarıdaki Pages maddesi).
+- ✅ Demo Modu adımları `app-review-notes.md` içinde dolu.
+- ✅ Pages yayında: ana sayfa, privacy, support 200 döndü (2026-12-06).
 
 ## Destek ve geri bildirim
 - ⬜ GitHub Issues şablonu (hata bildirimi: sürüm, Windows sürümü, ne bekledin, günlük).
