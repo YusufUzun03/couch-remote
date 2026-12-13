@@ -11,7 +11,6 @@ const P = [
   [`Demoyu bitir<small>Eşleşme ekranına döner</small>`, `End demo<small>Returns to the pairing screen</small>`],
   [`Demoyu bitir`, `End demo`],
   [`Eşleşme ekranına döner`, `Returns to the pairing screen`],
-  [`Demo modunda dosya gönderilmez`, `Files are not sent in demo mode`],
   [`Oynat / duraklat`, `Play / pause`],
   [`Ses seviyesini ayarla`, `Set the volume`],
   [`Bilgisayarı kilitle`, `Lock the computer`],

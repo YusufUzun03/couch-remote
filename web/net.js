@@ -3,7 +3,7 @@
 import { t as tl } from '/i18n.js';
 import { $, now, settings, toast, haptic, show } from '/util.js';
 
-const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || navigator.userAgent.includes('CouchRemoteApp');
 const params = new URLSearchParams(location.search);
 const startCode = params.get('c');
 const startHref = location.href;

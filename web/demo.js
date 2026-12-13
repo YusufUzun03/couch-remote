@@ -3,7 +3,7 @@
 // replies through the same event handlers a real PC would reach. No socket, WebRTC or fetch is opened and no
 // pairing key is created; "Demoyu bitir" in Settings reloads the page, which returns to the pairing screen.
 import { t as tl } from '/i18n.js';
-import { $, show, toast } from '/util.js';
+import { $, show } from '/util.js';
 import { setDemo, emit, setConn } from '/net.js';
 import { showView } from '/nav.js';
 import { maybeTour } from '/settings.js';
@@ -177,9 +177,9 @@ export function startDemo() {
         later({ type: 'shortcut-info', base: 'https://demo-pc.local:47801/api/v1/action', token: 'DEMO', actions: [{ id: 'playpause', about: tl('Oynat / duraklat') }, { id: 'volume', about: tl('Ses seviyesini ayarla') }, { id: 'lock', about: tl('Bilgisayarı kilitle') }] });
         break;
       case 'upload-token':
-        // No upload target exists; refusing makes share.js stop at once. The toast after its own message wins.
-        setTimeout(() => toast(tl('Demo modunda dosya gönderilmez')), 0);
-        return false;
+        // The iOS shell's bundled server answers POST /api/upload with a fake "saved" reply; nothing is stored.
+        later({ type: 'upload-token', token: 'DEMO' });
+        break;
       case 'tv':
         if (m.op === 'vol') tv.volume = Number(m.level) || 0;
         else if (m.op === 'mute') tv.muted = !!m.mute;

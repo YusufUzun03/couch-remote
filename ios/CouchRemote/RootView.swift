@@ -39,10 +39,11 @@ struct RootView: View {
             Button {
                 showLog = true
             } label: {
-                Image(systemName: "ladybug")
-                    .font(.system(size: 15, weight: .semibold))
-                    .padding(10)
-                    .background(.ultraThinMaterial, in: Circle())
+                Label("Connection info", systemImage: "info.circle")
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
             }
             .padding(.trailing, 12)
             .padding(.top, 4)
@@ -62,6 +63,9 @@ struct RootView: View {
                 .font(.title2.weight(.semibold))
             Text("Open CouchRemote on your PC, then scan the QR code shown on its page.")
                 .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text("CouchRemote turns this iPhone into a remote for your Windows PC: touchpad and air mouse, keyboard, media and volume, app launcher, screenshots, clipboard and file sending, and TV control. These screens come from the CouchRemote program on your PC over your home Wi-Fi; nothing is downloaded from the internet. Demo mode shows the same screens with a simulated PC.")
+                .font(.footnote)
                 .foregroundStyle(.secondary)
             Button {
                 startScan()

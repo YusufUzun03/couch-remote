@@ -14,10 +14,7 @@ struct DemoView: UIViewRepresentable {
         config.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
         let controller = WKUserContentController()
         controller.add(context.coordinator, name: "demoExit")
-        // Same as the paired shell: the page treats the shell as an installed app and skips the Safari guide.
-        controller.addUserScript(WKUserScript(
-            source: "try { Object.defineProperty(navigator, 'standalone', { get: function () { return true; } }); } catch (e) {}",
-            injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        config.applicationNameForUserAgent = "CouchRemoteApp" // the page reads this to know it runs inside the app
         config.userContentController = controller
 
         let view = WKWebView(frame: .zero, configuration: config)
@@ -52,6 +49,17 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, let root else { return fail(task, 404, nil) }
         var path = url.path
+        // Demo file sending: pretend the PC saved the file (nothing is read or stored).
+        if path == "/api/upload", task.request.httpMethod == "POST" {
+            let raw = task.request.value(forHTTPHeaderField: "X-File-Name") ?? "file"
+            let name = raw.removingPercentEncoding ?? raw
+            let body = (try? JSONSerialization.data(withJSONObject: ["name": name])) ?? Data()
+            task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                            headerFields: ["Content-Type": "application/json", "Content-Length": "\(body.count)"])!)
+            task.didReceive(body)
+            task.didFinish()
+            return
+        }
         if path.isEmpty || path == "/" || path == "/app" { path = "/app.html" }
         let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
         // Stay inside the bundled folder

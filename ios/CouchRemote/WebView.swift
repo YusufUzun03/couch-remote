@@ -14,6 +14,7 @@ struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+        config.applicationNameForUserAgent = "CouchRemoteApp" // newer PC programs read this to know they run inside the app
         let controller = WKUserContentController()
         controller.add(context.coordinator, name: "diag")
         controller.addUserScript(WKUserScript(source: Coordinator.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
@@ -52,7 +53,8 @@ struct WebView: UIViewRepresentable {
               orig.apply(console, arguments);
             };
           });
-          // The shell is the installed app: skip the "Add to Home Screen" guide the web page shows in Safari.
+          // Compatibility only: PC programs older than the CouchRemoteApp user-agent check show an "Add to Home Screen"
+          // guide meant for Safari. This hides that guide; it changes no feature and gates nothing.
           try { Object.defineProperty(navigator, 'standalone', { get: function () { return true; } }); } catch (e) {}
           window.addEventListener('error', function (e) { send('error', e.message); });
           window.addEventListener('unhandledrejection', function (e) { send('rejection', String(e.reason)); });

@@ -16,7 +16,12 @@ HOW TO EXPLORE WITHOUT A PC (DEMO MODE)
 3. Tabs at the bottom: Touchpad (drag area, Left/Right click, Keyboard, Air mouse), Remote (media controls, volume, PC / TV switch), Apps (launcher, open windows, games), Share (screenshot, clipboard).
 4. Top right: the power button opens the power menu; the gear opens Settings.
 5. To leave, open Settings (gear) and tap "End demo", which returns to the first screen.
-Note: in demo mode, sending files and some PC-only actions are disabled, since there is no PC.
+Note: demo mode runs every screen the real app has against a simulated PC. File sending is simulated (a fake "saved" reply, nothing is stored); actions that only affect a real PC (power, key presses) are accepted and ignored.
+
+NO HIDDEN FEATURES / NO REMOTE CODE
+- The screens shown after pairing are the same web app that is bundled in the iPhone app for Demo Mode. With a real PC, the CouchRemote program on the user's PC serves that web app over HTTPS on the local network; the iPhone app accepts only the certificate of the paired PC. No code or content is downloaded from any developer server or the internet, and the app has no switch, server flag, date, region or account check that changes what it shows.
+- The "Connection info" button (top right after pairing) opens a diagnostic log of the connection and a "Change PC" button to unpair.
+- The app marks its web view with the user agent suffix "CouchRemoteApp" so the page knows it runs inside the app (and skips the "add to Home Screen" guide meant for Safari). It gates no features.
 
 HOW IT WORKS WITH A PC (for reference)
 1. On a Windows 10/11 PC, download and run CouchRemote.exe from the page above. It shows a pairing QR code.
