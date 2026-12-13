@@ -58,77 +58,102 @@ struct RootView: View {
     }
 
     private var setupView: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Connect to your PC")
-                .font(.title2.weight(.semibold))
-            Text("Open CouchRemote on your PC, then scan the QR code shown on its page.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text("CouchRemote turns this iPhone into a remote for your Windows PC: touchpad and air mouse, keyboard, media and volume, app launcher, screenshots, clipboard and file sending, and TV control. These screens come from the CouchRemote program on your PC over your home Wi-Fi; nothing is downloaded from the internet. Demo mode shows the same screens with a simulated PC.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Button {
-                startScan()
-            } label: {
-                Label("Scan QR code", systemImage: "qrcode.viewfinder")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(working)
-            if cameraDenied {
-                Text("Camera access is off. Enable it in Settings › CouchRemote, or enter the PC name below.")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Image(systemName: "desktopcomputer")
+                    .font(.system(size: 30, weight: .regular))
+                    .foregroundStyle(.tint)
+                    .frame(width: 64, height: 64)
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(.top, 24)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Connect to your PC")
+                        .font(.largeTitle.weight(.bold))
+                    Text("Open CouchRemote on your PC, then scan the QR code on its page.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    startScan()
+                } label: {
+                    Label("Scan QR code", systemImage: "qrcode.viewfinder")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(working)
+                if cameraDenied {
+                    Text("Camera access is off. Enable it in Settings › CouchRemote, or enter the PC name below.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                VStack(spacing: 0) {
+                    DisclosureGroup("Enter the PC name") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            TextField("couch-xxxx.local", text: $manualName)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .keyboardType(.URL)
+                                .padding(12)
+                                .background(Color(.tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Button("Connect") {
+                                if let link = SetupLink(manual: manualName) { pair(link) } else { message = "That does not look like a PC name." }
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(working || manualName.trimmingCharacters(in: .whitespaces).isEmpty)
+                        }
+                        .padding(.top, 10)
+                    }
+                    .padding(16)
+                    Divider().padding(.leading, 16)
+                    DisclosureGroup("Get the PC program") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("CouchRemote needs a small free program on your Windows PC. Open this page on the PC to download it:")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Text(Links.site.absoluteString)
+                                .font(.footnote.monospaced())
+                                .textSelection(.enabled)
+                            HStack {
+                                ShareLink(item: Links.site) { Label("Send link to PC", systemImage: "square.and.arrow.up") }
+                                Spacer()
+                                Link("Open page", destination: Links.site)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .padding(.top, 10)
+                    }
+                    .padding(16)
+                    Divider().padding(.leading, 16)
+                    Button {
+                        demo = true
+                    } label: {
+                        HStack {
+                            Text("Try demo mode")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
+                        .padding(16)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                if working { ProgressView("Connecting…") }
+                if !message.isEmpty {
+                    Text(message).font(.footnote).foregroundStyle(.red)
+                }
+                Text("Touchpad and air mouse, keyboard, media and volume, apps, screenshots, clipboard, files and TV control. The screens come from the CouchRemote program on your PC over your home Wi-Fi; nothing is downloaded from the internet. Demo mode shows the same screens with a simulated PC.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            DisclosureGroup("Can't scan? Enter the PC name") {
-                VStack(alignment: .leading, spacing: 10) {
-                    TextField("couch-xxxx.local", text: $manualName)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .padding(12)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
-                    Button("Connect") {
-                        if let link = SetupLink(manual: manualName) { pair(link) } else { message = "That does not look like a PC name." }
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(working || manualName.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-                .padding(.top, 8)
-            }
-            DisclosureGroup("Don't have the PC program yet?") {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("CouchRemote needs a small free program on your Windows PC. Open this page on the PC to download it:")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Text(Links.site.absoluteString)
-                        .font(.footnote.monospaced())
-                        .textSelection(.enabled)
-                    HStack {
-                        ShareLink(item: Links.site) { Label("Send link to PC", systemImage: "square.and.arrow.up") }
-                        Spacer()
-                        Link("Open page", destination: Links.site)
-                    }
-                    .buttonStyle(.bordered)
-                }
-                .padding(.top, 8)
-            }
-            Button {
-                demo = true
-            } label: {
-                Label("Try demo mode", systemImage: "play.rectangle")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            if working { ProgressView("Connecting…") }
-            if !message.isEmpty {
-                Text(message).font(.footnote).foregroundStyle(.red)
-            }
-            Spacer()
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
-        .padding(20)
         .fullScreenCover(isPresented: $demo) {
             DemoView { demo = false }.ignoresSafeArea()
         }
