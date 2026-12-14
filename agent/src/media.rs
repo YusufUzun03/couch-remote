@@ -18,7 +18,7 @@ use crate::events::Events;
 use crate::input::{vk, Cmd, Input};
 
 const TICKS_PER_SEC: f64 = 10_000_000.0;
-const MAX_THUMB_BYTES: u32 = 300 * 1024;
+const MAX_THUMB_BYTES: u32 = 1024 * 1024;
 /// DateTime (1601'den beri 100 ns) ile Unix zamanı arasındaki fark
 const EPOCH_DIFF_TICKS: i64 = 116_444_736_000_000_000;
 
@@ -58,8 +58,9 @@ impl Media {
                 };
                 let mut last_key = String::new();
                 let mut thumb: Option<String> = None;
-                // Other open sessions: id -> (track key, cover); the cover is read once per track
-                let mut others_cache: HashMap<String, (String, Option<String>)> = HashMap::new();
+                let mut thumb_tries = 0u8;
+                // Other open sessions: id -> (track key, cover, retries left); the cover is read once per track
+                let mut others_cache: HashMap<String, (String, Option<String>, u8)> = HashMap::new();
                 loop {
                     match rx.recv_timeout(Duration::from_secs(1)) {
                         Ok((cmd, target)) => {
@@ -94,9 +95,17 @@ impl Media {
                         thumb = current.as_ref().and_then(read_thumb);
                         send["thumb"] = json!(thumb);
                         last_key = key;
+                        thumb_tries = 0;
                     } else if !session {
                         thumb = None;
                         last_key.clear();
+                    } else if thumb.is_none() && thumb_tries < 10 {
+                        // Spotify, browsers etc. publish the cover a moment after the title: retry a few seconds
+                        thumb_tries += 1;
+                        thumb = current.as_ref().and_then(read_thumb);
+                        if thumb.is_some() {
+                            send["thumb"] = json!(thumb);
+                        }
                     }
                     info["thumb"] = json!(thumb);
                     let cur_id = info["id"].as_str().unwrap_or("").to_string();
@@ -126,7 +135,7 @@ fn find_session(manager: &Manager, id: &str) -> Option<Session> {
 
 /// Open sessions other than the current one, for the phone's compact rows. Returns (stored, broadcast):
 /// the stored copy always carries the cover, the broadcast one only when the track changed.
-fn others(manager: &Manager, cur_id: &str, cache: &mut HashMap<String, (String, Option<String>)>) -> (Vec<Value>, Vec<Value>) {
+fn others(manager: &Manager, cur_id: &str, cache: &mut HashMap<String, (String, Option<String>, u8)>) -> (Vec<Value>, Vec<Value>) {
     let (mut keep, mut send) = (Vec::new(), Vec::new());
     let mut seen = Vec::new();
     for s in manager.GetSessions().ok().into_iter().flatten() {
@@ -137,9 +146,14 @@ fn others(manager: &Manager, cur_id: &str, cache: &mut HashMap<String, (String, 
             continue;
         }
         seen.push(id.clone());
-        let changed = cache.get(&id).is_none_or(|(k, _)| *k != key);
+        let mut changed = cache.get(&id).is_none_or(|(k, _, _)| *k != key);
         if changed {
-            cache.insert(id.clone(), (key, read_thumb(&s)));
+            cache.insert(id.clone(), (key, read_thumb(&s), 10));
+        } else if let Some(e) = cache.get_mut(&id).filter(|e| e.1.is_none() && e.2 > 0) {
+            // Cover published late: retry a few times, then send it once
+            e.2 -= 1;
+            e.1 = read_thumb(&s);
+            changed = e.1.is_some();
         }
         info["thumb"] = json!(cache[&id].1);
         keep.push(info.clone());
@@ -233,10 +247,12 @@ fn app_name(id: &str) -> String {
 fn read_thumb(s: &Session) -> Option<String> {
     let props = s.TryGetMediaPropertiesAsync().ok()?.join().ok()?;
     let stream = props.Thumbnail().ok()?.OpenReadAsync().ok()?.join().ok()?;
-    let size = stream.Size().ok()?.min(MAX_THUMB_BYTES as u64) as u32;
-    if size == 0 {
+    let size = stream.Size().ok()?;
+    // A truncated image is a broken image: skip oversized covers instead of cutting them
+    if size == 0 || size > MAX_THUMB_BYTES as u64 {
         return None;
     }
+    let size = size as u32;
     let ctype = stream.ContentType().map(|c| c.to_string()).unwrap_or_default();
     let reader = DataReader::CreateDataReader(&stream).ok()?;
     let loaded = reader.LoadAsync(size).ok()?.join().ok()?;
