@@ -8,8 +8,9 @@ struct WebView: UIViewRepresentable {
     let ca: SecCertificate
     let log: DiagLog
     let onLoaded: () -> Void
+    let onFailed: (String) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(host: url.host ?? "", ca: ca, log: log, onLoaded: onLoaded) }
+    func makeCoordinator() -> Coordinator { Coordinator(host: url.host ?? "", ca: ca, log: log, onLoaded: onLoaded, onFailed: onFailed) }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -38,8 +39,9 @@ struct WebView: UIViewRepresentable {
         let ca: SecCertificate
         let log: DiagLog
         let onLoaded: () -> Void
-        init(host: String, ca: SecCertificate, log: DiagLog, onLoaded: @escaping () -> Void) {
-            self.host = host; self.ca = ca; self.log = log; self.onLoaded = onLoaded
+        let onFailed: (String) -> Void
+        init(host: String, ca: SecCertificate, log: DiagLog, onLoaded: @escaping () -> Void, onFailed: @escaping (String) -> Void) {
+            self.host = host; self.ca = ca; self.log = log; self.onLoaded = onLoaded; self.onFailed = onFailed
         }
 
         /// Forwards console output, script errors and WebSocket lifecycle events to the native log.
@@ -92,10 +94,12 @@ struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             log.add("navigation failed: \(error.localizedDescription)")
+            onFailed(error.localizedDescription)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             log.add("load failed: \(error.localizedDescription)")
+            onFailed(error.localizedDescription)
         }
 
         func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,

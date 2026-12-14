@@ -12,6 +12,8 @@ struct RootView: View {
     @State private var message = ""
     @State private var cameraDenied = false
     @State private var demo = false
+    @State private var loadError: String?
+    @State private var reloadCount = 0
 
     private var paired: (url: URL, ca: SecCertificate)? {
         guard let url = URL(string: serverURL), url.scheme == "https", url.host != nil, let ca = CAStore.load() else { return nil }
@@ -34,8 +36,35 @@ struct RootView: View {
             target = parts.url ?? paired.url
         }
         return ZStack(alignment: .topTrailing) {
-            WebView(url: target, ca: paired.ca, log: log, onLoaded: { pendingCode = "" })
+            WebView(url: target, ca: paired.ca, log: log,
+                    onLoaded: { pendingCode = ""; loadError = nil },
+                    onFailed: { loadError = $0 })
+                .id(reloadCount)
                 .ignoresSafeArea()
+            if let loadError {
+                VStack(spacing: 14) {
+                    Image(systemName: "wifi.exclamationmark")
+                        .font(.system(size: 34))
+                        .foregroundStyle(.secondary)
+                    Text("Can't reach your PC")
+                        .font(.title3.weight(.semibold))
+                    Text("Make sure CouchRemote is running on your PC and this iPhone is on the same Wi-Fi.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Text(loadError)
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
+                    Button("Try again") { self.loadError = nil; reloadCount += 1 }
+                        .buttonStyle(.borderedProminent)
+                    Button("Change PC", role: .destructive) { serverURL = ""; CAStore.clear(); self.loadError = nil }
+                        .buttonStyle(.bordered)
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemBackground))
+            }
             Button {
                 showLog = true
             } label: {
